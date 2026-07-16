@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // Git Branch Visualizer</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --grid-color: rgba(0, 82, 255, 0.05);
+            --card-bg: rgba(17, 20, 36, 0.9);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --grid-color: rgba(0, 82, 255, 0.03);
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--text-primary);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0 20px;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo {
+            font-weight: 950;
+            font-size: 1.3rem;
+            letter-spacing: 1.5px;
+            background: linear-gradient(45deg, #ffffff, var(--color-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero {
+            text-align: center;
+            margin: 50px 0 30px 0;
+            max-width: 800px;
+        }
+
+        .badge-main {
+            background: rgba(0, 82, 255, 0.08);
+            border: 1px solid rgba(0, 82, 255, 0.25);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #00c3ff;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            margin: 20px 0 12px 0;
+            line-height: 1.15;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--color-blue), var(--color-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 950px;
+            margin-bottom: 80px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 850px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ================= VİZUALİZASYON ALANI ================= */
+        .canvas-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 82, 255, 0.15);
+            border-radius: 24px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+            font-family: var(--code-font);
+            font-size: 0.8rem;
+        }
+
+        .canvas-viewport {
+            background: #030406;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            height: 380px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        /* Git Ağacı Grafik Çizgisi */
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .git-node {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .git-node:hover {
+            transform: scale(1.15);
+        }
+
+        /* ================= KONTROL PANELİ ================= */
+        .control-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 245, 212, 0.15);
+            border-radius: 24px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-section-title {
+            font-size: 0.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--color-green);
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .git-btn {
+            background: rgba(255, 255, 255, 0.02);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-family: var(--code-font);
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.25s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .git-btn:hover {
+            background: rgba(0, 82, 255, 0.1);
+            border-color: var(--color-blue);
+            box-shadow: 0 0 10px rgba(0, 82, 255, 0.3);
+        }
+
+        .git-btn-branch:hover {
+            background: rgba(0, 245, 212, 0.1);
+            border-color: var(--color-green);
+            box-shadow: 0 0 10px rgba(0, 245, 212, 0.3);
+        }
+
+        .terminal-log-box {
+            background: #030406;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 12px;
+            height: 110px;
+            overflow-y: auto;
+            font-family: var(--code-font);
+            font-size: 0.75rem;
+            color: #8f9cae;
+            line-height: 1.6;
+        }
+
+        .back-btn {
+            color: white;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.01);
+            padding: 10px 24px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            width: fit-content;
+            margin-top: 30px;
+        }
+
+        .back-btn:hover {
+            background: var(--color-blue);
+            box-shadow: 0 0 15px rgba(0, 82, 255, 0.4);
+            border-color: var(--color-blue);
+        }
+
+        footer {
+            width: 100%;
+            max-width: 950px;
+            text-align: center;
+            padding: 30px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Üst Menü -->
+    <nav class="navbar">
+        <div class="logo">LAB<span class="dot">//</span>01</div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero">
+        <span class="badge-main">VERSION CONTROL // LAB 10</span>
+        <h1>Git Branch <span class="gradient-text">Visualizer</span>.</h1>
+        <p>Ağaç simülatörünü kullanarak commit'ler gönderin, yeni branch'ler (dallar) açın ve merge ederek sürümleri birleştirin.</p>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- Sol Taraf: Ağaç Görselleştirici -->
+        <div class="canvas-card">
+            <div class="canvas-header">
+                <span>📍 GIT_TREE_RENDERER</span>
+                <span id="active-branch-text" style="color: var(--color-blue); font-weight: bold;">ACTIVE BRANCH: main</span>
+            </div>
+            
+            <div class="canvas-viewport">
+                <!-- Dinamik SVG Çizim Alanı -->
+                <svg id="git-svg">
+                    <!-- Bağlantı Çizgileri -->
+                    <g id="links-group"></g>
+                    <!-- Düğümler (Node'lar) -->
+                    <g id="nodes-group"></g>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Git Komutları Kontrol Paneli -->
+        <div class="control-card">
+            <div class="panel-section-title">Git Komut Terminali</div>
+            
+            <!-- Commit Butonu -->
+            <button class="git-btn" onclick="executeCommit()">
+                <span>$ git commit -m "update"</span>
+                <span style="color: var(--color-blue);">➕</span>
+            </button>
+
+            <!-- Branch Oluşturma Butonu -->
+            <button class="git-btn git-btn-branch" onclick="executeBranch()">
+                <span>$ git branch feature</span>
+                <span style="color: var(--color-green);">🌿</span>
+            </button>
+
+            <!-- Checkout Butonu -->
+            <button class="git-btn" onclick="executeCheckout()">
+                <span>$ git checkout [branch]</span>
+                <span style="color: #ffde43;">🔄</span>
+            </button>
+
+            <!-- Merge Butonu -->
+            <button class="git-btn" onclick="executeMerge()">
+                <span>$ git merge feature</span>
+                <span style="color: var(--color-red);">⚡</span>
+            </button>
+
+            <div class="panel-section-title" style="margin-top: 10px;">Terminal Çıktı Logu</div>
+            <div id="terminal-log" class="terminal-log-box">
+                > Git terminali başlatıldı.<br>
+                > main branch'i üzerinde çalışılıyor. Initial commit hazır.
+            </div>
+        </div>
+
+        <!-- Geri Dönüş -->
+        <a href="index.html" class="back-btn">← Anasayfaya Dön</a>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Dijital Laboratuvar. Tüm hakları saklıdır.</p>
+    </footer>
+
+    <!-- INTERAKTIF GIT ENGINE SCRIPTLERI -->
+    <script>
+        const svg = document.getElementById('git-svg');
+        const linksGroup = document.getElementById('links-group');
+        const nodesGroup = document.getElementById('nodes-group');
+        const logBox = document.getElementById('terminal-log');
+        const activeBranchText = document.getElementById('active-branch-text');
+
+        // Git Sürüm Ağacı Veri Yapısı
+        let activeBranch = "main";
+        let branches = {
+            main: {
+                color: "#0052ff",
+                y: 120,
+                nodes: [{ id: "m1", x: 80, label: "init" }]
+            },
+            feature: {
+                color: "#00f5d4",
+                y: 260,
+                nodes: []
+            }
+        };
+
+        let commitCounter = 1;
+
+        function addLog(text) {
+            logBox.innerHTML += `<br>> ${text}`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // Ağacı Yeniden Çizen SVG Motoru
+        function drawTree() {
+            // Alanı Temizle
+            linksGroup.innerHTML = "";
+            nodesGroup.innerHTML = "";
+
+            // 1. Çizgileri Çiz
+            // Ana dalların yatay kılavuz yolları
+            drawBranchLine(80, 800, branches.main.y, "rgba(0, 82, 255, 0.15)");
+            if (branches.feature.nodes.length > 0) {
+                drawBranchLine(160, 800, branches.feature.y, "rgba(0, 245, 212, 0.15)");
+                
+                // main'den feature'a geçiş eğrisi (Branching Link)
+                drawCurveLink(160, branches.main.y, 220, branches.feature.y, branches.feature.color);
+            }
+
+            // main içi yatay bağlantılar
+            for (let i = 0; i < branches.main.nodes.length - 1; i++) {
+                drawStraightLink(branches.main.nodes[i].x, branches.main.nodes[i+1].x, branches.main.y, branches.main.color);
+            }
+            // feature içi yatay bağlantılar
+            for (let i = 0; i < branches.feature.nodes.length - 1; i++) {
+                drawStraightLink(branches.feature.nodes[i].x, branches.feature.nodes[i+1].x, branches.feature.y, branches.feature.color);
+            }
+
+            // 2. Düğümleri (Node'ları) Çiz
+            // main düğümleri
+            branches.main.nodes.forEach(node => {
+                drawNode(node.x, branches.main.y, node.label, branches.main.color);
+            });
+            // feature düğümleri
+            branches.feature.nodes.forEach(node => {
+                drawNode(node.x, branches.feature.y, node.label, branches.feature.color);
+            });
+        }
+
+        // --- YARDIMCI ÇİZİM FONKSİYONLARI ---
+        function drawBranchLine(x1, x2, y, color) {
+            linksGroup.innerHTML += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${color}" stroke-width="2" stroke-dasharray="5,5" />`;
+        }
+
+        function drawStraightLink(x1, x2, y, color) {
+            linksGroup.innerHTML += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${color}" stroke-width="4" />`;
+        }
+
+        function drawCurveLink(x1, y1, x2, y2, color) {
+            // Yumuşak Bezier eğrisi ile dal geçişini çiz
+            let d = `M ${x1} ${y1} C ${(x1 + x2)/2} ${y1}, ${(x1 + x2)/2} ${y2}, ${x2} ${y2}`;
+            linksGroup.innerHTML += `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" />`;
+        }
+
+        function drawNode(x, y, label, color) {
+            // Parlayan siber yuvarlaklar
+            nodesGroup.innerHTML += `
+                <g class="git-node" transform="translate(0, 0)">
+                    <circle cx="${x}" cy="${y}" r="12" fill="#030406" stroke="${color}" stroke-width="4" />
+                    <circle cx="${x}" cy="${y}" r="5" fill="${color}" />
+                    <text x="${x}" y="${y - 20}" fill="#8f9cae" font-size="10" font-family="var(--code-font)" font-weight="bold" text-anchor="middle">${label}</text>
+                </g>
+            `;
+        }
+
+        // --- GIT AKSİYONLARI ---
+        function executeCommit() {
+            let activeNodes = branches[activeBranch].nodes;
+            let lastX = activeNodes.length > 0 ? activeNodes[activeNodes.length - 1].x : 80;
+            let newX = lastX + 80;
+
+            if (newX > 800) {
+                addLog("HATA: Depolama alanı sınırına ulaşıldı. Lütfen merge veya reset yapın.");
+                return;
+            }
+
+            commitCounter++;
+            let shortHash = `c${commitCounter}`;
+            activeNodes.push({ id: shortHash, x: newX, label: shortHash });
+
+            addLog(`git commit -m "update ${shortHash}" -> Yeni commit kaydedildi.`);
+            drawTree();
+        }
+
+        function executeBranch() {
+            if (branches.feature.nodes.length > 0) {
+                addLog("UYARI: 'feature' branch'i zaten oluşturulmuş durumda.");
+                return;
+            }
+
+            // main'in en son commit x pozisyonunu bulup oradan dal çıkaralım
+            let mainNodes = branches.main.nodes;
+            let startX = mainNodes[mainNodes.length - 1].x;
+
+            branches.feature.nodes.push({ id: "f1", x: startX + 80, label: "feat-init" });
+            addLog("git branch feature -> 'feature' adında yeni bir geliştirme dalı oluşturuldu.");
+            drawTree();
+        }
+
+        function executeCheckout() {
+            // Aktif dalı değiştir
+            if (activeBranch === "main") {
+                if (branches.feature.nodes.length === 0) {
+                    addLog("HATA: Değişebileceğiniz başka bir aktif dal bulunmuyor.");
+                    return;
+                }
+                activeBranch = "feature";
+                activeBranchText.innerText = "ACTIVE BRANCH: feature";
+                activeBranchText.style.color = "var(--color-green)";
+                addLog("git checkout feature -> feature branch'ine geçiş yapıldı.");
+            } else {
+                activeBranch = "main";
+                activeBranchText.innerText = "ACTIVE BRANCH: main";
+                activeBranchText.style.color = "var(--color-blue)";
+                addLog("git checkout main -> main branch'ine geri dönüldü.");
+            }
+        }
+
+        function executeMerge() {
+            if (branches.feature.nodes.length === 0) {
+                addLog("HATA: Merge edilecek bir feature dalı bulunmuyor.");
+                return;
+            }
+
+            if (activeBranch !== "main") {
+                addLog("HATA: Merge işlemi sadece 'main' dalı üzerindeyken gerçekleştirilebilir.");
+                return;
+            }
+
+            // Feature'daki son commit'i main'e taşı ve birleştir
+            let mainNodes = branches.main.nodes;
+            let featNodes = branches.feature.nodes;
+            
+            let lastMainX = mainNodes[mainNodes.length - 1].x;
+            let lastFeatX = featNodes[featNodes.length - 1].x;
+            
+            let mergeX = Math.max(lastMainX, lastFeatX) + 80;
+
+            // Merge commit'i ekle
+            mainNodes.push({ id: "merge", x: mergeX, label: "merge" });
+            
+            // Feature dalından main'deki merge commitine bağlantı eğrisi çizmek için feature listesini de oraya bağla
+            drawCurveLink(lastFeatX, branches.feature.y, mergeX, branches.main.y, branches.feature.color);
+
+            addLog("git merge feature -> feature dalı başarıyla main ile birleştirildi (Fast-Forward).");
+            
+            // Feature'ı sıfırla
+            branches.feature.nodes = [];
+            
+            drawTree();
+        }
+
+        // Başlangıç Kurulumu
+        window.onload = function() {
+            drawTree();
+        }
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

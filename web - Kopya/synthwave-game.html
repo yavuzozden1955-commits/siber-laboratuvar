@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // 09 - Synthwave Game</title>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: rgba(17, 18, 24, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-cyan: #00f5d4;
+            --color-pink: #f72585;
+            --color-purple: #7209b7;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(rgba(114, 9, 183, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(114, 9, 183, 0.05) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(247, 37, 133, 0.3); margin-bottom: 20px; }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; background: linear-gradient(45deg, var(--color-cyan), var(--color-pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .back-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--color-pink); color: var(--color-pink); }
+
+        /* ================= HERO ================= */
+        .hero { text-align: center; margin: 20px 0 30px 0; max-width: 900px; position: relative; }
+        .badge-main { display: inline-block; background: rgba(247, 37, 133, 0.1); border: 1px solid rgba(247, 37, 133, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--color-pink); margin-bottom: 15px; box-shadow: 0 0 15px rgba(247, 37, 133, 0.3); }
+        .hero h1 { font-size: 3rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -1px; text-transform: uppercase; line-height: 1.1; text-shadow: 0 0 20px rgba(247, 37, 133, 0.5); }
+        .hero p { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.5; font-weight: 400; max-width: 700px; margin: 0 auto; }
+
+        /* ================= OYUN KONTEYNERİ ================= */
+        .game-wrapper { background: var(--card-bg); border: 1px solid rgba(114, 9, 183, 0.5); border-radius: 20px; padding: 20px; box-shadow: 0 10px 40px rgba(114, 9, 183, 0.2), inset 0 0 20px rgba(247, 37, 133, 0.1); display: flex; flex-direction: column; align-items: center; gap: 20px; margin-bottom: 50px; width: 100%; max-width: 840px; box-sizing: border-box; }
+        
+        /* HUD (Head-Up Display) */
+        .game-hud { width: 100%; display: flex; justify-content: space-between; font-family: var(--code-font); font-size: 1.2rem; font-weight: bold; color: var(--color-cyan); text-transform: uppercase; }
+        .score-box { background: rgba(0, 245, 212, 0.1); padding: 5px 15px; border-radius: 8px; border: 1px solid rgba(0, 245, 212, 0.3); }
+        .fps-box { background: rgba(247, 37, 133, 0.1); padding: 5px 15px; border-radius: 8px; border: 1px solid rgba(247, 37, 133, 0.3); color: var(--color-pink); }
+
+        /* Canvas Alanı */
+        canvas { background: linear-gradient(to bottom, #110022 0%, #2a004f 60%, #4a0075 100%); border-radius: 12px; border: 2px solid var(--color-pink); box-shadow: 0 0 30px rgba(247, 37, 133, 0.4); max-width: 100%; display: block; cursor: crosshair; }
+
+        /* Kontroller & Bilgi */
+        .controls-info { font-family: var(--code-font); font-size: 0.85rem; color: var(--text-secondary); text-align: center; }
+        .key { display: inline-block; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 4px; color: white; border: 1px solid rgba(255,255,255,0.2); margin: 0 5px; box-shadow: 0 2px 0 rgba(255,255,255,0.2); }
+
+        /* Oyunu Başlat Butonu (Overlay) */
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; backdrop-filter: blur(4px); }
+        .canvas-container { position: relative; width: 800px; max-width: 100%; }
+        
+        .start-btn { background: var(--color-pink); color: white; border: none; padding: 15px 40px; font-family: var(--code-font); font-size: 1.2rem; font-weight: bold; border-radius: 50px; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 0 20px var(--color-pink); transition: 0.2s; }
+        .start-btn:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--color-pink); }
+        
+        .game-over-text { display: none; font-size: 2.5rem; font-weight: 900; color: var(--color-pink); text-shadow: 0 0 15px var(--color-pink); margin-bottom: 20px; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">SYNTHWAVE <span style="color:white">//</span> ENGINE</a>
+        <div class="nav-controls">
+            <a href="index.html" class="back-btn">← Laboratuvara Dön</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">HTML5 CANVAS // 60 FPS OPTIMIZED</div>
+        <h1>Retro Kaçış Simülatörü</h1>
+        <p>JavaScript ile kodlanmış, fizik tabanlı engel atlama motoru. Sistemin işlemci ve RAM kapasitesini tarayıcı üzerinden test edin.</p>
+    </header>
+
+    <div class="game-wrapper">
+        <div class="game-hud">
+            <div class="score-box">SKOR: <span id="scoreDisplay">0</span></div>
+            <div class="fps-box"><span id="fpsDisplay">60</span> FPS</div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            
+            <div class="overlay" id="startOverlay">
+                <div class="game-over-text" id="gameOverText">SİSTEM ÇÖKTÜ!</div>
+                <button class="start-btn" id="startBtn">Motoru Çalıştır</button>
+            </div>
+        </div>
+
+        <div class="controls-info">
+            Zıplamak için <span class="key">BOŞLUK (SPACE)</span> tuşuna basın veya ekrana <span class="key">TIKLAYIN</span>.
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const fpsDisplay = document.getElementById('fpsDisplay');
+        const startOverlay = document.getElementById('startOverlay');
+        const startBtn = document.getElementById('startBtn');
+        const gameOverText = document.getElementById('gameOverText');
+
+        // Oyun Değişkenleri
+        let isPlaying = false;
+        let score = 0;
+        let frameCount = 0;
+        let gameSpeed = 5;
+        let lastTime = 0;
+        let obstacles = [];
+        let particles = [];
+
+        // Oyuncu (Siber Küp)
+        const player = {
+            x: 100,
+            y: 300,
+            width: 30,
+            height: 30,
+            dy: 0,
+            jumpForce: 12,
+            gravity: 0.6,
+            grounded: false,
+            color: '#00f5d4' // Cyan
+        };
+
+        // Tuş Dinleyicileri
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                jump();
+            }
+        });
+        
+        // Ekrana tıklama (Mobil destek)
+        canvas.addEventListener('mousedown', jump);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); jump(); });
+
+        function jump() {
+            if (isPlaying && player.grounded) {
+                player.dy = -player.jumpForce;
+                player.grounded = false;
+                createParticles(player.x, player.y + player.height, player.color, 5);
+            }
+        }
+
+        // Oyunu Başlat
+        startBtn.addEventListener('click', () => {
+            startOverlay.style.display = 'none';
+            gameOverText.style.display = 'none';
+            startBtn.innerText = "Yeniden Başlat";
+            resetGame();
+        });
+
+        function resetGame() {
+            player.y = 300;
+            player.dy = 0;
+            obstacles = [];
+            particles = [];
+            score = 0;
+            gameSpeed = 5;
+            frameCount = 0;
+            isPlaying = true;
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function createParticles(x, y, color, amount) {
+            for (let i = 0; i < amount; i++) {
+                particles.push({
+                    x: x + Math.random() * 20,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 5,
+                    vy: (Math.random() - 0.5) * 5,
+                    life: 1,
+                    color: color
+                });
+            }
+        }
+
+        function handleParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.05;
+
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.fillRect(p.x, p.y, 4, 4);
+                ctx.globalAlpha = 1.0;
+
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function spawnObstacle() {
+            // Rastgele boyut ve hızda kırmızı engeller
+            let size = Math.random() * 20 + 20;
+            obstacles.push({
+                x: canvas.width,
+                y: 330 - size,
+                width: 20,
+                height: size,
+                color: '#f72585' // Pink/Red
+            });
+        }
+
+        function drawGrid() {
+            // Retro synthwave zemin çizgileri
+            ctx.strokeStyle = 'rgba(247, 37, 133, 0.3)';
+            ctx.lineWidth = 2;
+            
+            // Ufuk çizgisi
+            ctx.beginPath();
+            ctx.moveTo(0, 330);
+            ctx.lineTo(canvas.width, 330);
+            ctx.stroke();
+
+            // Hareket eden zemin çizgileri efekti
+            let offset = (frameCount * gameSpeed) % 40;
+            for (let i = 0; i < canvas.width; i += 40) {
+                ctx.beginPath();
+                ctx.moveTo(i - offset, 330);
+                ctx.lineTo(i - offset - 150, canvas.height);
+                ctx.stroke();
+            }
+        }
+
+        function drawSun() {
+            ctx.fillStyle = 'rgba(255, 184, 0, 0.8)'; // Sarı Güneş
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, 280, 100, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Güneş çizgileri
+            ctx.fillStyle = '#2a004f';
+            for(let i=0; i<5; i++) {
+                ctx.fillRect(canvas.width/2 - 110, 250 + (i*15), 220, i*2 + 2);
+            }
+        }
+
+        // Ana Oyun Döngüsü
+        function gameLoop(timestamp) {
+            if (!isPlaying) return;
+
+            // FPS Hesaplama
+            let dt = timestamp - lastTime;
+            lastTime = timestamp;
+            if (frameCount % 10 === 0) {
+                fpsDisplay.innerText = Math.round(1000 / dt);
+            }
+
+            // Ekranı Temizle
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Arka Plan Çizimi
+            drawSun();
+            drawGrid();
+
+            // Oyuncu Fiziği (Yerçekimi)
+            player.dy += player.gravity;
+            player.y += player.dy;
+
+            // Zemin Çarpışması
+            if (player.y + player.height >= 330) {
+                player.y = 330 - player.height;
+                player.dy = 0;
+                player.grounded = true;
+            }
+
+            // Oyuncuyu Çiz (Neon Efektli)
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = player.color;
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            ctx.shadowBlur = 0; // Reset shadow
+
+            // Partiküller
+            handleParticles();
+
+            // Engelleri Yönet
+            if (frameCount % Math.floor(90 / (gameSpeed/5)) === 0) {
+                spawnObstacle();
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.x -= gameSpeed;
+
+                // Engeli Çiz
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = obs.color;
+                ctx.fillStyle = obs.color;
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.shadowBlur = 0;
+
+                // Çarpışma Testi (AABB Collision)
+                if (
+                    player.x < obs.x + obs.width &&
+                    player.x + player.width > obs.x &&
+                    player.y < obs.y + obs.height &&
+                    player.y + player.height > obs.y
+                ) {
+                    // ÇARPIŞMA OLDU! (Game Over)
+                    isPlaying = false;
+                    createParticles(player.x + 15, player.y + 15, player.color, 30);
+                    startOverlay.style.display = 'flex';
+                    gameOverText.style.display = 'block';
+                    return; // Döngüyü durdur
+                }
+
+                // Ekrandan çıkanları sil ve skor ver
+                if (obs.x + obs.width < 0) {
+                    obstacles.splice(i, 1);
+                    score += 10;
+                    scoreDisplay.innerText = score;
+                    
+                    // Zorluk artışı
+                    if (score % 50 === 0) gameSpeed += 0.5;
+                }
+            }
+
+            frameCount++;
+            requestAnimationFrame(gameLoop);
+        }
+
+        // İlk ekranı çizmek için statik bir kare çağır
+        drawSun();
+        drawGrid();
+        ctx.fillStyle = player.color;
+        ctx.fillRect(player.x, player.y, player.width, player.height);
+    </script>
+</body>
+</html>

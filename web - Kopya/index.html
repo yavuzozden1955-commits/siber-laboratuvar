@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // Portfolio & Siber Akademi</title>
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --grid-color: rgba(0, 82, 255, 0.05);
+            --card-bg: rgba(15, 17, 26, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        /* AÇIK TEMA (LIGHT MODE) RENK DEĞİŞKENLERİ */
+        body.light-mode {
+            --bg-color: #f0f4f8;
+            --grid-color: rgba(0, 82, 255, 0.1);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-primary: #0f111a;
+            --text-secondary: #475569;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(150, 150, 150, 0.2); }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; background: linear-gradient(45deg, var(--text-primary), var(--color-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .nav-controls { display: flex; gap: 12px; align-items: center; }
+        .contact-btn { background: rgba(0, 82, 255, 0.05); color: var(--color-blue); border: 1px solid var(--color-blue); padding: 10px 20px; border-radius: 50px; font-weight: 800; font-size: 0.85rem; text-decoration: none; text-transform: uppercase; transition: all 0.3s; box-shadow: 0 0 10px rgba(0, 82, 255, 0.1); }
+        .contact-btn:hover { background: var(--color-blue); color: #fff !important; box-shadow: 0 0 20px rgba(0, 82, 255, 0.5); transform: translateY(-2px); }
+        
+        .academy-btn { background: rgba(0, 245, 212, 0.05); color: var(--color-green); border: 1px solid var(--color-green); padding: 10px 20px; border-radius: 50px; font-weight: 800; font-size: 0.85rem; text-decoration: none; text-transform: uppercase; transition: all 0.3s; box-shadow: 0 0 10px rgba(0, 245, 212, 0.1); }
+        .academy-btn:hover { background: var(--color-green); color: #000; box-shadow: 0 0 20px rgba(0, 245, 212, 0.5); transform: translateY(-2px); }
+        
+        /* Tema ve Ses Butonları */
+        .action-btn { background: rgba(150, 150, 150, 0.05); backdrop-filter: blur(10px); color: var(--text-primary); border: 1px solid rgba(150, 150, 150, 0.2); padding: 10px 18px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; display: flex; align-items: center; gap: 8px; }
+        .action-btn:hover { background: rgba(150, 150, 150, 0.1); border-color: rgba(150, 150, 150, 0.4); }
+
+        /* ================= HERO BÖLÜMÜ ================= */
+        .hero { text-align: center; margin: 70px 0 40px 0; max-width: 900px; position: relative; }
+        .badge-main { display: inline-block; background: rgba(0, 82, 255, 0.1); border: 1px solid rgba(0, 82, 255, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #00c3ff; margin-bottom: 20px; box-shadow: 0 0 15px rgba(0, 82, 255, 0.2); }
+        .hero h1 { font-size: 4rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -2px; background: linear-gradient(135deg, var(--text-primary) 20%, var(--color-blue) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; line-height: 1.1; }
+        .hero p { color: var(--text-secondary); font-size: 1.15rem; line-height: 1.6; font-weight: 400; max-width: 700px; margin: 0 auto; }
+        
+        /* ================= KAYAN YETENEK ŞERİDİ ================= */
+        .tech-marquee { width: 100%; max-width: 1200px; overflow: hidden; background: rgba(0, 82, 255, 0.03); border-top: 1px solid rgba(0, 82, 255, 0.15); border-bottom: 1px solid rgba(0, 82, 255, 0.15); padding: 15px 0; margin-bottom: 60px; display: flex; white-space: nowrap; }
+        .marquee-track { display: inline-block; animation: scroll-left 25s linear infinite; font-family: var(--code-font); font-size: 1rem; color: var(--color-green); font-weight: bold; letter-spacing: 2px; }
+        .marquee-track span { margin-right: 40px; }
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* ================= 3x5 KUSURSUZ BENTO GRID ================= */
+        .bento-grid { width: 100%; max-width: 1200px; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 240px; gap: 25px; margin-bottom: 60px; }
+        @media (max-width: 1024px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .bento-grid { grid-template-columns: 1fr; grid-auto-rows: auto; } }
+
+        .bento-card { background: var(--card-bg); border: 1px solid rgba(150, 150, 150, 0.1); border-radius: 24px; padding: 30px; position: relative; overflow: hidden; transition: all 0.4s; cursor: pointer; text-decoration: none; color: var(--text-primary); border-top: 3px solid transparent; display: flex; flex-direction: column; z-index: 1; backdrop-filter: blur(20px); }
+        .bento-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 0%, rgba(150,150,150,0.05) 0%, transparent 70%); z-index: -1; pointer-events: none; }
+        .bento-card:hover { transform: translateY(-10px) scale(1.02); border-color: rgba(150, 150, 150, 0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.15); z-index: 2; }
+        
+        .card-icon-wrapper { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .card-icon { font-size: 1.6rem; background: rgba(150, 150, 150, 0.05); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: 1px solid rgba(150, 150, 150, 0.1); transition: 0.3s; }
+        .card-number { font-family: var(--code-font); font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); opacity: 0.5; }
+        
+        .card-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 10px; line-height: 1.2; letter-spacing: -0.5px; }
+        .card-desc { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; font-weight: 500; }
+        
+        .card-bg-graphic { position: absolute; bottom: -20px; right: -20px; font-size: 9rem; opacity: 0.03; transform: rotate(-15deg); z-index: -1; transition: all 0.6s; pointer-events: none; filter: grayscale(100%); }
+        .bento-card:hover .card-bg-graphic { transform: rotate(0deg) scale(1.2); opacity: 0.1; filter: grayscale(0%); }
+
+        .theme-blue { border-top-color: var(--color-blue); }
+        .theme-blue:hover .card-icon { background: rgba(0, 82, 255, 0.15); border-color: var(--color-blue); box-shadow: 0 0 15px rgba(0, 82, 255, 0.4); }
+        .theme-red { border-top-color: var(--color-red); }
+        .theme-red:hover .card-icon { background: rgba(255, 18, 79, 0.15); border-color: var(--color-red); box-shadow: 0 0 15px rgba(255, 18, 79, 0.4); }
+        .theme-green { border-top-color: var(--color-green); }
+        .theme-green:hover .card-icon { background: rgba(0, 245, 212, 0.15); border-color: var(--color-green); box-shadow: 0 0 15px rgba(0, 245, 212, 0.4); }
+
+        /* ================= SİSTEM İSTATİSTİKLERİ ================= */
+        .system-stats { width: 100%; max-width: 1200px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 80px; }
+        .stat-box { background: var(--card-bg); border: 1px dashed rgba(150, 150, 150, 0.2); padding: 25px; text-align: center; border-radius: 16px; transition: 0.3s; }
+        .stat-box:hover { border-color: var(--color-blue); }
+        .stat-num { font-size: 2.5rem; font-weight: 900; color: var(--color-blue); font-family: var(--code-font); }
+        .stat-label { color: var(--text-secondary); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; font-weight: bold; }
+        @media (max-width: 768px) { .system-stats { grid-template-columns: repeat(2, 1fr); } }
+
+        /* ================= ZAMAN ÇİZELGESİ ================= */
+        .timeline { width: 100%; max-width: 1200px; margin-bottom: 50px; padding: 50px; background: var(--card-bg); border-radius: 30px; border: 1px solid rgba(150, 150, 150, 0.1); position: relative; overflow: hidden; backdrop-filter: blur(10px); }
+        .timeline::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, var(--color-blue), transparent); }
+        .timeline h2 { font-size: 2rem; font-weight: 900; margin-bottom: 40px; display: flex; align-items: center; gap: 15px; }
+        
+        .timeline-container { display: flex; flex-direction: column; gap: 30px; position: relative; }
+        .timeline-container::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: rgba(150, 150, 150, 0.2); }
+        
+        .timeline-item { position: relative; padding-left: 40px; }
+        .timeline-item::before { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 14px; background: var(--bg-color); border: 2px solid var(--color-blue); border-radius: 50px; transition: 0.3s; }
+        .timeline-item:hover::before { background: var(--color-blue); box-shadow: 0 0 15px var(--color-blue); }
+        
+        .timeline-date { font-family: var(--code-font); color: var(--color-blue); font-weight: bold; font-size: 0.9rem; margin-bottom: 5px; display: block; }
+        .timeline-item h3 { margin: 0 0 8px 0; font-size: 1.2rem; font-weight: 800; }
+        .timeline-item p { margin: 0; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; }
+
+        /* ================= HAKKIMDA BÖLÜMÜ ================= */
+        .about-section { width: 100%; max-width: 1200px; margin-bottom: 80px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px; }
+        @media (max-width: 900px) { .about-section { grid-template-columns: 1fr; } }
+        
+        .about-box { background: var(--card-bg); border: 1px solid rgba(150, 150, 150, 0.1); padding: 40px; border-radius: 30px; backdrop-filter: blur(10px); position: relative; overflow: hidden; }
+        .about-box::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: linear-gradient(to bottom, var(--color-green), var(--color-blue)); }
+        
+        .about-header { font-family: var(--code-font); color: var(--color-green); font-size: 0.85rem; font-weight: bold; margin-bottom: 20px; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+        .about-header::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--color-green); border-radius: 50%; box-shadow: 0 0 10px var(--color-green); }
+        
+        .about-title { font-size: 2rem; font-weight: 900; margin: 0 0 20px 0; letter-spacing: -1px; }
+        .about-text { color: var(--text-secondary); line-height: 1.7; font-size: 1.05rem; margin-bottom: 20px; }
+        
+        .tag-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .tag { background: rgba(150, 150, 150, 0.05); border: 1px solid rgba(150, 150, 150, 0.2); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: bold; color: var(--text-primary); }
+
+        /* ================= SAYFALANDIRMA (PAGINATION) ================= */
+        .pagination { width: 100%; max-width: 1200px; display: flex; justify-content: flex-end; align-items: center; gap: 15px; margin-bottom: 20px; padding-top: 30px; border-top: 1px dashed rgba(150, 150, 150, 0.2); }
+        .page-btn { background: rgba(150, 150, 150, 0.05); color: var(--text-secondary); border: 1px solid rgba(150, 150, 150, 0.2); width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--code-font); font-weight: bold; text-decoration: none; transition: 0.3s; }
+        .page-btn:hover { background: rgba(0, 82, 255, 0.1); border-color: var(--color-blue); color: white; }
+        .page-btn.active { background: var(--color-blue); color: white; border-color: var(--color-blue); box-shadow: 0 0 15px rgba(0, 82, 255, 0.4); }
+        .next-btn { background: rgba(0, 245, 212, 0.05); color: var(--color-green); border: 1px solid rgba(0, 245, 212, 0.2); padding: 0 25px; height: 45px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--code-font); font-weight: bold; text-decoration: none; transition: 0.3s; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+        .next-btn:hover { background: var(--color-green); color: #000; box-shadow: 0 0 20px rgba(0, 245, 212, 0.4); }
+
+        /* ================= ALT BİLGİ (FOOTER) ================= */
+        footer { width: 100%; max-width: 1200px; padding: 30px 0; border-top: 1px solid rgba(150, 150, 150, 0.1); display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary); font-size: 0.85rem; font-family: var(--code-font); margin-bottom: 20px; }
+        .footer-status { display: flex; align-items: center; gap: 8px; }
+        .status-dot { width: 8px; height: 8px; background-color: var(--color-green); border-radius: 50%; box-shadow: 0 0 10px var(--color-green); }
+        @media (max-width: 600px) { footer { flex-direction: column; gap: 15px; text-align: center; } }
+        
+        /* ================= HARİCİ AĞ BAĞLANTILARI ================= */
+        .cyber-link { 
+            color: var(--text-secondary); text-decoration: none; 
+            font-family: var(--code-font); font-size: 0.8rem; font-weight: bold; 
+            padding: 5px 10px; border: 1px dashed rgba(150,150,150,0.3); 
+            border-radius: 4px; transition: 0.3s; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .cyber-link:hover { 
+            color: var(--color-green); border-color: var(--color-green); 
+            background: rgba(0, 245, 212, 0.1); box-shadow: 0 0 10px rgba(0, 245, 212, 0.2); 
+        }
+        .text-link {
+            color: var(--color-blue); text-decoration: none; font-weight: bold; transition: 0.3s; border-bottom: 1px dashed var(--color-blue);
+        }
+        .text-link:hover { color: var(--color-green); border-bottom-color: var(--color-green); text-shadow: 0 0 8px rgba(0, 245, 212, 0.4); }
+        
+        .footer-network { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin: 0 20px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Ana Sayfa <span style="color:var(--text-secondary)">//</span> EDU</div>
+        <div class="nav-controls">
+            <a href="cv.html" class="contact-btn" style="border-color:var(--color-green); color:var(--color-green);">📄 CV</a>
+            <a href="deployment.html" class="contact-btn" style="border-color:var(--color-red); color:var(--color-red);">🚀 YAYIN</a>
+            <a href="iletisim.html" class="contact-btn">✉️ İletişim</a>
+            <a href="learning-store.html" class="academy-btn">🎓 Siber Akademi</a>
+            <button class="action-btn" id="audioBtn" onclick="toggleAudio()">🔊 Ses Açık</button>
+            <button class="action-btn" id="themeBtn" onclick="toggleTheme()">🌙 Koyu Tema</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">System Online // v3.0</div>
+        <h1>geliştici labaratuarı</h1>
+        <p>Bilgisayar programcılığı laboratuvarına hoş geldiniz. Dijital altyapı, siber güvenlik, donanım analizi ve interaktif görsel inovasyon merkezi.</p>
+    </header>
+
+    <div class="tech-marquee">
+        <div class="marquee-track">
+            <span>HTML5 //</span><span>CSS3 //</span><span>JAVASCRIPT //</span><span>SQL DATABASES //</span><span>ADOBE AFTER EFFECTS //</span><span>MOTION GRAPHICS //</span><span>UI/UX DESIGN //</span><span>GIT VERSION CONTROL //</span>
+            <span>HTML5 //</span><span>CSS3 //</span><span>JAVASCRIPT //</span><span>SQL DATABASES //</span><span>ADOBE AFTER EFFECTS //</span><span>MOTION GRAPHICS //</span><span>UI/UX DESIGN //</span><span>GIT VERSION CONTROL //</span>
+        </div>
+    </div>
+
+    <main class="bento-grid">
+        <!-- LAB 01 -->
+        <a href="learning-log.html" class="bento-card theme-blue">
+            <div class="card-icon-wrapper"><div class="card-icon">📚</div><div class="card-number">01</div></div>
+            <div class="card-title">Ders Notları</div>
+            <div class="card-desc">Hitit Üniversitesi akademik SQL ve veritabanı mimarisi notları.</div>
+            <div class="card-bg-graphic">📚</div>
+        </a>
+        <!-- LAB 02 -->
+        <a href="yavuz-motors.html" class="bento-card theme-red">
+            <div class="card-icon-wrapper"><div class="card-icon">🏍️</div><div class="card-number">02</div></div>
+            <div class="card-title">Yavuz Motors</div>
+            <div class="card-desc">Gerçek süper spor motosiklet showroom ve interaktif satış modülü.</div>
+            <div class="card-bg-graphic">🏍️</div>
+        </a>
+        <!-- LAB 03 -->
+        <a href="motion-lab.html" class="bento-card theme-green">
+            <div class="card-icon-wrapper"><div class="card-icon">🎥</div><div class="card-number">03</div></div>
+            <div class="card-title">Motion Graphics</div>
+            <div class="card-desc">Adobe After Effects ile üretilmiş siberpunk görsel efekt ve animasyonları.</div>
+            <div class="card-bg-graphic">🎥</div>
+        </a>
+        <!-- LAB 04 -->
+        <a href="figma-hub.html" class="bento-card theme-blue">
+            <div class="card-icon-wrapper"><div class="card-icon">🖥️</div><div class="card-number">04</div></div>
+            <div class="card-title">UI/UX Arayüzleri</div>
+            <div class="card-desc">Modern front-end mimarisiyle tasarlanmış fütüristik web arayüz bileşenleri.</div>
+            <div class="card-bg-graphic">🖥️</div>
+        </a>
+        <!-- LAB 05 -->
+        <a href="debug-console.html" class="bento-card theme-red">
+            <div class="card-icon-wrapper"><div class="card-icon">📊</div><div class="card-number">05</div></div>
+            <div class="card-title">Oyun Metrikleri</div>
+            <div class="card-desc">Sistemdeki oyunlar için anlık FPS ve ağ gecikme değerlerini izleyen veri tabanı.</div>
+            <div class="card-bg-graphic">📊</div>
+        </a>
+        <!-- LAB 06 -->
+        <a href="hardware-lab.html" class="bento-card theme-green">
+            <div class="card-icon-wrapper"><div class="card-icon">🛠️</div><div class="card-number">06</div></div>
+            <div class="card-title">Debug Konsolu</div>
+            <div class="card-desc">Siber RAM yüklerini ve performans akışını optimize eden terminal.</div>
+            <div class="card-bg-graphic">🛠️</div>
+        </a>
+        <!-- LAB 07 -->
+        <a href="ai-chatport.html" class="bento-card theme-blue">
+            <div class="card-icon-wrapper"><div class="card-icon">🤖</div><div class="card-number">07</div></div>
+            <div class="card-title">AI Chatport</div>
+            <div class="card-desc">Kelimeleri analiz eden ve yanıtlayan Yapay Zeka sohbet portalı.</div>
+            <div class="card-bg-graphic">🤖</div>
+        </a>
+        <!-- LAB 08 -->
+        <a href="hash-engine.html" class="bento-card theme-red">
+            <div class="card-icon-wrapper"><div class="card-icon">🔐</div><div class="card-number">08</div></div>
+            <div class="card-title">Hash Kriptografi</div>
+            <div class="card-desc">Anlık SHA-256 ve Sezar algoritmasıyla çalışan askeri güvenlik motoru.</div>
+            <div class="card-bg-graphic">🔐</div>
+        </a>
+        <!-- LAB 09 -->
+        <a href="synthwave-game.html" class="bento-card theme-green">
+            <div class="card-icon-wrapper"><div class="card-icon">🎮</div><div class="card-number">09</div></div>
+            <div class="card-title">Synthwave Game</div>
+            <div class="card-desc">HTML5 Canvas ve yüksek FPS motoruyla geliştirilmiş engelden kaçma oyunu.</div>
+            <div class="card-bg-graphic">🕹️</div>
+        </a>
+        <!-- LAB 10 -->
+        <a href="git-visualizer.html" class="bento-card theme-blue">
+            <div class="card-icon-wrapper"><div class="card-icon">🌿</div><div class="card-number">10</div></div>
+            <div class="card-title">Git Visualizer</div>
+            <div class="card-desc">Dinamik SVG çizimleriyle donatılmış sürüm kontrol ağacı görselleştirici.</div>
+            <div class="card-bg-graphic">🌿</div>
+        </a>
+        <!-- LAB 11 -->
+        <a href="hardware-lab.html" class="bento-card theme-red">
+            <div class="card-icon-wrapper"><div class="card-icon">💻</div><div class="card-number">11</div></div>
+            <div class="card-title">Donanım Simülatörü</div>
+            <div class="card-desc">Kişisel sistem bileşenlerini tarayan ve oyun FPS kapasitesini hesaplayan arayüz.</div>
+            <div class="card-bg-graphic">⚙️</div>
+        </a>
+        <!-- LAB 12 -->
+        <a href="neon-studio.html" class="bento-card theme-green">
+            <div class="card-icon-wrapper"><div class="card-icon">🎬</div><div class="card-number">12</div></div>
+            <div class="card-title">Neon Stüdyosu</div>
+            <div class="card-desc">CSS Keyframe motoruyla çalışan, anlık siber tipografi ve glitch render paneli.</div>
+            <div class="card-bg-graphic">🎬</div>
+        </a>
+        <!-- LAB 13 -->
+        <a href="cross-platform.html" class="bento-card theme-blue">
+            <div class="card-icon-wrapper"><div class="card-icon">📱</div><div class="card-number">13</div></div>
+            <div class="card-title">Cross-Platform Ağı</div>
+            <div class="card-desc">iPhone 13 ve Android cihazlar arası bağlantı protokolleri ve UI uyumluluk testleri.</div>
+            <div class="card-bg-graphic">📱</div>
+        </a>
+        <!-- LAB 14 -->
+        <a href="figma-hub.html" class="bento-card theme-red">
+            <div class="card-icon-wrapper"><div class="card-icon">🎨</div><div class="card-number">14</div></div>
+            <div class="card-title">Figma Prototip</div>
+            <div class="card-desc">Statik web arayüzleri, vektörel çizimler ve UI/UX tel çerçeve (wireframe) mimarileri.</div>
+            <div class="card-bg-graphic">🎨</div>
+        </a>
+        <!-- LAB 15 -->
+        <a href="chronos-engine.html" class="bento-card theme-green">
+            <div class="card-icon-wrapper"><div class="card-icon">⏳</div><div class="card-number">15</div></div>
+            <div class="card-title">Chronos Veri Motoru</div>
+            <div class="card-desc">Dünya tarihinden gizli kalmış bilgileri çeken ve listeleyen siberpunk kronoloji terminali.</div>
+            <div class="card-bg-graphic">⏳</div>
+        </a>
+    </main>
+
+    <section class="system-stats">
+        <div class="stat-box"><div class="stat-num">15</div><div class="stat-label">Aktif LAB Modülü</div></div>
+        <div class="stat-box"><div class="stat-num">20GB</div><div class="stat-label">Çekirdek Bellek Gücü</div></div>
+        <div class="stat-box"><div class="stat-num">99.9%</div><div class="stat-label">Sistem Uptime</div></div>
+        <div class="stat-box"><div class="stat-num" style="color: var(--color-green)">0</div><div class="stat-label">Kritik Hata (Bug)</div></div>
+    </section>
+
+    <section class="timeline">
+        <h2>Sistem Yol Haritası</h2>
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <span class="timeline-date">TEMMUZ 2026</span>
+                <h3>Siber Akademi ve Stüdyo Entegrasyonu</h3>
+                <p>Eğitim satış mağazası ve interaktif Neon Motion stüdyosu sisteme başarıyla bağlandı.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-date">HAZİRAN 2026</span>
+                <h3>Donanım & Performans Çekirdeği</h3>
+                <p>Oyun performans kapasitelerini anlık tarayan siber donanım simülatörü geliştirildi.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="timeline-date">MAYIS 2026</span>
+                <h3>Akademik Temeller ve Veritabanı</h3>
+                <p>Hitit Üniversitesi bilgisayar programcılığı projeleri ve SQL normalizasyon şemaları arşivlendi.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="about-box">
+            <div class="about-header">SYSADMIN // IDENTIFICATION</div>
+            <h2 class="about-title">Geliştirici Profili.</h2>
+            <p class="about-text">
+                <a href="https://www.hitit.edu.tr/" target="_blank" class="text-link">Hitit Üniversitesi</a>'nde Bilgisayar Programcılığı eğitimi alırken, saf kodları görsel estetikle buluşturdum. Sadece back-end mimarileri kurmakla kalmıyor, aynı zamanda front-end geliştirme, UI/UX tasarımı ve Adobe After Effects ile hareketli grafikler (motion graphics) üretiyorum.
+            </p>
+            <div class="tag-container">
+                <span class="tag">HTML / CSS</span>
+                <span class="tag">SQL Architecture</span>
+            </div>
+        </div>
+
+        <div class="about-box">
+            <div class="about-header">SYSTEM // RIG & INTERESTS</div>
+            <h2 class="about-title">Donanım & Kültür.</h2>
+            <p class="about-text">20 GB RAM'li Lenovo IdeaPad 3 üzerinde kod derlemeye devam ediyorum.</p>
+            <div class="tag-container" style="margin-top: 15px;">
+                <span class="tag" style="border-color: var(--color-blue); color: var(--color-blue);">PC Gamer</span>
+                <span class="tag" style="border-color: var(--color-red); color: var(--color-red);">SuperSport Moto</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="pagination">
+        <span style="margin-right: auto; color: var(--text-secondary); font-family: var(--code-font); font-size: 0.85rem; letter-spacing: 1px;">SİSTEM SAYFASI: 01 / 02</span>
+        <a href="index.html" class="page-btn active">1</a>
+        <a href="index-2.html" class="page-btn">2</a>
+        <a href="index-2.html" class="next-btn">Sistem Logları ➔</a>
+    </div>
+
+    <footer>
+        <div class="footer-status">
+            <div class="status-dot"></div>
+            PORTFOLIO // SYSTEM SECURE & ONLINE
+        </div>
+        
+        <!-- HARİCİ AĞ BAĞLANTILARI -->
+        <div class="footer-network">
+            <a href="https://github.com" target="_blank" class="cyber-link">
+                <span>[🔗]</span> GITHUB
+            </a>
+            <a href="https://linkedin.com" target="_blank" class="cyber-link">
+                <span>[🔗]</span> LINKEDIN
+            </a>
+            <a href="https://behance.net" target="_blank" class="cyber-link">
+                <span>[🎨]</span> BEHANCE (UI/UX)
+            </a>
+        </div>
+
+        <div>&copy; 2026 geliştici labaratuarı. Tüm modüller aktif.</div>
+    </footer>
+
+    <!-- ETKİLEŞİM MOTORU -->
+    <script>
+        let isLightMode = false;
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            document.body.classList.toggle('light-mode', isLightMode);
+            document.getElementById('themeBtn').innerHTML = isLightMode ? '☀️ Açık Tema' : '🌙 Koyu Tema';
+        }
+        let isAudioOn = true;
+        function toggleAudio() {
+            isAudioOn = !isAudioOn;
+            document.getElementById('audioBtn').innerHTML = isAudioOn ? '🔊 Ses Açık' : '🔇 Ses Kapalı';
+        }
+    </script>
+    
+    <!-- HUD GÖSTERGESİ (SABİT SAĞ ALT) -->
+    <div id="hud-indicator" style="position: fixed; bottom: 20px; right: 20px; background: rgba(0,0,0,0.85); border: 1px solid #b5179e; padding: 15px; border-radius: 10px; font-family: 'Fira Code', monospace; font-size: 0.75rem; color: #fff; z-index: 9999; box-shadow: 0 0 15px rgba(181, 23, 158, 0.4); pointer-events: none;">
+        <div style="color: #b5179e; font-weight: bold; margin-bottom: 5px;">LIVE_SYS_MONITOR</div>
+        <div>CPU LOAD: <span id="cpu-load" style="color:#ff124f">24%</span></div>
+        <div>RAM USAGE: <span id="ram-usage" style="color:#39ff14">8.4GB</span></div>
+    </div>
+
+    <script>
+        setInterval(() => {
+            document.getElementById('cpu-load').innerText = Math.floor(Math.random() * 40 + 10) + '%';
+            document.getElementById('ram-usage').innerText = (Math.random() * 4 + 8).toFixed(1) + 'GB';
+        }, 2000);
+    </script>
+    <!-- ================= SİBERPUNK İMLEÇ & EASTER EGG ================= -->
+    <div id="cyber-cursor"></div>
+    <div id="cyber-cursor-trail"></div>
+
+    <style>
+        /* Standart imleci tüm sayfada gizle */
+        body, a, button { cursor: none !important; }
+
+        /* Ana Odak İmleci */
+        #cyber-cursor {
+            position: fixed; width: 10px; height: 10px;
+            background: var(--color-green); border-radius: 50%;
+            pointer-events: none; z-index: 10000;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 12px var(--color-green);
+            transition: width 0.2s, height 0.2s, background 0.2s, box-shadow 0.2s;
+        }
+
+        /* İmleç İzi (Gecikmeli Takip) */
+        #cyber-cursor-trail {
+            position: fixed; width: 30px; height: 30px;
+            border: 1px dashed var(--color-blue); border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: 0.1s ease-out;
+        }
+
+        /* Tıklanabilir Alan Hover Durumu */
+        .cursor-hover #cyber-cursor {
+            width: 25px; height: 25px;
+            background: rgba(255, 18, 79, 0.2);
+            border: 2px solid var(--color-red);
+            box-shadow: 0 0 20px var(--color-red);
+        }
+        .cursor-hover #cyber-cursor-trail {
+            border-color: var(--color-red);
+            width: 45px; height: 45px;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+    </style>
+
+    <script>
+        // Özel İmleç Motoru
+        const cursor = document.getElementById('cyber-cursor');
+        const trail = document.getElementById('cyber-cursor-trail');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            // Trail (iz) efekti için ufak bir gecikme
+            setTimeout(() => {
+                trail.style.left = e.clientX + 'px';
+                trail.style.top = e.clientY + 'px';
+            }, 60);
+        });
+
+        // Buton ve Linklere Gelince İmleci Büyüt
+        document.querySelectorAll('a, button, .bento-card').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+        // EASTER EGG: Gizli "neon" komutu
+        let keySequence = '';
+        document.addEventListener('keydown', (e) => {
+            keySequence += e.key.toLowerCase();
+            
+            // Eğer son basılan tuşlar "neon" kelimesini oluşturursa
+            if (keySequence.includes('neon')) {
+                alert("GİZLİ PROTOKOL AKTİF: Tipografi ve render motoru tersine çevriliyor...");
+                // Arayüz renklerini tersine çevirip farklı bir estetik yaratır
+                document.body.style.filter = "invert(1) hue-rotate(180deg)";
+                document.body.style.transition = "filter 2s ease";
+                keySequence = ''; // Kelimeyi sıfırla
+            }
+            
+            // Hafızayı şişirmemek için sadece son 5 harfi tut
+            if (keySequence.length > 5) {
+                keySequence = keySequence.slice(1);
+            }
+        });
+    </script>
+</body>
+</html>

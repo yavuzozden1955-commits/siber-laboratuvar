@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // 02 - Yavuz Motors</title>
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --grid-color: rgba(255, 18, 79, 0.05);
+            --card-bg: rgba(15, 17, 26, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --color-yellow: #ffb800;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(255, 18, 79, 0.2); }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; background: linear-gradient(45deg, #ffffff, var(--color-red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .back-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
+
+        /* ================= HERO ================= */
+        .hero { text-align: center; margin: 60px 0 40px 0; max-width: 900px; position: relative; }
+        .badge-main { display: inline-block; background: rgba(255, 18, 79, 0.1); border: 1px solid rgba(255, 18, 79, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--color-red); margin-bottom: 20px; box-shadow: 0 0 15px rgba(255, 18, 79, 0.2); }
+        .hero h1 { font-size: 3.5rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -2px; background: linear-gradient(135deg, #ffffff 20%, var(--color-red) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; line-height: 1.1; }
+        .hero p { color: var(--text-secondary); font-size: 1.1rem; line-height: 1.6; font-weight: 400; max-width: 700px; margin: 0 auto; }
+
+        /* ================= SHOWROOM GRID (3x2) ================= */
+        .showroom-grid { width: 100%; max-width: 1200px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 80px; }
+        @media (max-width: 1024px) { .showroom-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .showroom-grid { grid-template-columns: 1fr; } }
+
+        /* ================= MOTOSİKLET KARTLARI ================= */
+        .moto-card { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 24px; padding: 0; position: relative; overflow: hidden; transition: all 0.4s; display: flex; flex-direction: column; z-index: 1; backdrop-filter: blur(20px); border-top: 4px solid var(--color-red); }
+        .moto-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,0.7); z-index: 2; border-color: rgba(255,255,255,0.1); }
+        
+        /* GERÇEKÇİ RESİM ALANI */
+        .moto-image { height: 220px; background-size: cover; background-position: center; position: relative; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.05); transition: 0.5s; }
+        .moto-card:hover .moto-image { transform: scale(1.05); }
+        
+        /* Resim ile içerik arasında karanlık siber geçiş efekti */
+        .moto-image::before { content: ''; position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(to top, var(--card-bg) 5%, transparent 60%); z-index: 1; }
+        
+        /* Arka plandaki şeffaf kod/yazı */
+        .moto-overlay-text { position: absolute; bottom: 5px; right: 15px; font-family: var(--code-font); font-size: 3.5rem; font-weight: 900; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.15); z-index: 2; transition: 0.4s; }
+        .moto-card:hover .moto-overlay-text { -webkit-text-stroke: 1px rgba(255,255,255,0.4); transform: scale(1.1) translateX(-5px); }
+
+        .moto-content { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; position: relative; z-index: 3; }
+        .moto-class { font-family: var(--code-font); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; font-weight: bold; }
+        .moto-name { font-size: 1.6rem; font-weight: 900; margin: 0 0 20px 0; line-height: 1.2; letter-spacing: -1px; }
+
+        /* ================= TEKNİK VERİ BARLARI ================= */
+        .spec-container { margin-bottom: 12px; }
+        .spec-header { display: flex; justify-content: space-between; margin-bottom: 5px; font-family: var(--code-font); font-size: 0.8rem; }
+        .spec-label { color: var(--text-secondary); }
+        .spec-value { font-weight: bold; color: white; }
+        
+        .progress-bg { width: 100%; height: 5px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 10px; transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* ================= MARKA RENK TEMALARI ================= */
+        /* KAWASAKI (Yeşil) */
+        .theme-kawa { border-top-color: var(--color-green); }
+        .theme-kawa .moto-class { color: var(--color-green); }
+        .theme-kawa .progress-fill { background: var(--color-green); box-shadow: 0 0 10px var(--color-green); }
+        .theme-kawa .engine-btn:hover { background: rgba(0, 245, 212, 0.1); border-color: var(--color-green); color: var(--color-green); }
+
+        /* BMW & YAMAHA (Mavi) */
+        .theme-blue-brand { border-top-color: var(--color-blue); }
+        .theme-blue-brand .moto-class { color: var(--color-blue); }
+        .theme-blue-brand .progress-fill { background: var(--color-blue); box-shadow: 0 0 10px var(--color-blue); }
+        .theme-blue-brand .engine-btn:hover { background: rgba(0, 82, 255, 0.1); border-color: var(--color-blue); color: var(--color-blue); }
+
+        /* DUCATI & HONDA (Kırmızı) */
+        .theme-red-brand { border-top-color: var(--color-red); }
+        .theme-red-brand .moto-class { color: var(--color-red); }
+        .theme-red-brand .progress-fill { background: var(--color-red); box-shadow: 0 0 10px var(--color-red); }
+        .theme-red-brand .engine-btn:hover { background: rgba(255, 18, 79, 0.1); border-color: var(--color-red); color: var(--color-red); }
+
+        /* SUZUKI (Sarı/Turuncu) */
+        .theme-suzuki { border-top-color: var(--color-yellow); }
+        .theme-suzuki .moto-class { color: var(--color-yellow); }
+        .theme-suzuki .progress-fill { background: var(--color-yellow); box-shadow: 0 0 10px var(--color-yellow); }
+        .theme-suzuki .engine-btn:hover { background: rgba(255, 184, 0, 0.1); border-color: var(--color-yellow); color: var(--color-yellow); }
+
+        /* ================= ETKİLEŞİM BUTONU ================= */
+        .engine-btn { margin-top: auto; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: white; font-family: var(--code-font); font-weight: bold; font-size: 0.85rem; border-radius: 8px; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* ================= BİLGİ PANELİ ================= */
+        .terminal-panel { width: 100%; max-width: 1200px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255, 18, 79, 0.2); border-radius: 20px; padding: 30px; margin-bottom: 50px; font-family: var(--code-font); color: var(--color-green); font-size: 0.9rem; line-height: 1.6; }
+        .terminal-panel span.sys { color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">YAVUZ MOTORS <span style="color:var(--text-secondary)">//</span> SHOWROOM</a>
+        <div class="nav-controls">
+            <a href="index.html" class="back-btn">← Sisteme Dön</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">LAB 02 // INTERACTIVE GARAGE</div>
+        <h1>Siber Garaj Portalı</h1>
+        <p>Efsanevi süper spor ve macera sınıfı motosikletlerin dijital olarak modellendiği ve performans metriklerinin analiz edildiği test alanı.</p>
+    </header>
+
+    <main class="showroom-grid">
+        
+        <!-- 1. MOTOR: KAWASAKI NINJA H2R -->
+        <div class="moto-card theme-kawa">
+            <div class="moto-image" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/2015_Kawasaki_Ninja_H2R.jpg/800px-2015_Kawasaki_Ninja_H2R.jpg');">
+                <div class="moto-overlay-text">H2R</div>
+            </div>
+            <div class="moto-content">
+                <div class="moto-class">HYPER SPORT Sınıfı</div>
+                <h2 class="moto-name">Kawasaki Ninja H2R</h2>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Maksimum Hız</span><span class="spec-value">400 km/h</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 98%;"></div></div>
+                </div>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Beygir Gücü</span><span class="spec-value">310 HP</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 95%;"></div></div>
+                </div>
+
+                <div class="spec-container" style="margin-bottom: 25px;">
+                    <div class="spec-header"><span class="spec-label">Motor Hacmi</span><span class="spec-value">998 cc</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 80%;"></div></div>
+                </div>
+                
+                <button class="engine-btn" onclick="startEngine('H2R', 'Supercharged I4')">Sistemi Ateşle</button>
+            </div>
+        </div>
+
+        <!-- 2. MOTOR: BMW R 1300 GS (1250 Görseli kullanıldı stabilitesi için) -->
+        <div class="moto-card theme-blue-brand">
+            <div class="moto-image" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/BMW_R_1250_GS_Trophy.jpg/800px-BMW_R_1250_GS_Trophy.jpg');">
+                <div class="moto-overlay-text">1300</div>
+            </div>
+            <div class="moto-content">
+                <div class="moto-class">ADVENTURE Sınıfı</div>
+                <h2 class="moto-name">BMW R 1300 GS</h2>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Maksimum Hız</span><span class="spec-value">225 km/h</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 65%;"></div></div>
+                </div>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Beygir Gücü</span><span class="spec-value">145 HP</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 60%;"></div></div>
+                </div>
+
+                <div class="spec-container" style="margin-bottom: 25px;">
+                    <div class="spec-header"><span class="spec-label">Motor Hacmi</span><span class="spec-value">1300 cc</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 90%;"></div></div>
+                </div>
+                
+                <button class="engine-btn" onclick="startEngine('R 1300 GS', 'Boxer Twin')">Sistemi Ateşle</button>
+            </div>
+        </div>
+
+        <!-- 3. MOTOR: DUCATI PANIGALE V4 (YENİ) -->
+        <div class="moto-card theme-red-brand">
+            <div class="moto-image" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Ducati_Panigale_V4_S_%282018%29_-_Front.jpg/800px-Ducati_Panigale_V4_S_%282018%29_-_Front.jpg'); background-position: top;">
+                <div class="moto-overlay-text">V4S</div>
+            </div>
+            <div class="moto-content">
+                <div class="moto-class">SUPERBIKE Sınıfı</div>
+                <h2 class="moto-name">Ducati Panigale V4</h2>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Maksimum Hız</span><span class="spec-value">299 km/h</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 90%;"></div></div>
+                </div>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Beygir Gücü</span><span class="spec-value">214 HP</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 88%;"></div></div>
+                </div>
+
+                <div class="spec-container" style="margin-bottom: 25px;">
+                    <div class="spec-header"><span class="spec-label">Motor Hacmi</span><span class="spec-value">1103 cc</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 85%;"></div></div>
+                </div>
+                
+                <button class="engine-btn" onclick="startEngine('Panigale V4', 'Desmosedici Stradale')">Sistemi Ateşle</button>
+            </div>
+        </div>
+
+        <!-- 4. MOTOR: YAMAHA YZF-R1 (YENİ) -->
+        <div class="moto-card theme-blue-brand">
+            <div class="moto-image" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Yamaha_YZF-R1_2015_Milano.jpg/800px-Yamaha_YZF-R1_2015_Milano.jpg');">
+                <div class="moto-overlay-text">R1</div>
+            </div>
+            <div class="moto-content">
+                <div class="moto-class">SUPERBIKE Sınıfı</div>
+                <h2 class="moto-name">Yamaha YZF-R1</h2>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Maksimum Hız</span><span class="spec-value">299 km/h</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 90%;"></div></div>
+                </div>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Beygir Gücü</span><span class="spec-value">200 HP</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 85%;"></div></div>
+                </div>
+
+                <div class="spec-container" style="margin-bottom: 25px;">
+                    <div class="spec-header"><span class="spec-label">Motor Hacmi</span><span class="spec-value">998 cc</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 80%;"></div></div>
+                </div>
+                
+                <button class="engine-btn" onclick="startEngine('YZF-R1', 'Crossplane CP4')">Sistemi Ateşle</button>
+            </div>
+        </div>
+
+        <!-- 5. MOTOR: HONDA CB650R -->
+        <div class="moto-card theme-red-brand">
+            <div class="moto-image" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Honda_CB650R_2019.jpg/800px-Honda_CB650R_2019.jpg');">
+                <div class="moto-overlay-text">CB</div>
+            </div>
+            <div class="moto-content">
+                <div class="moto-class">NEO SPORTS CAFÉ</div>
+                <h2 class="moto-name">Honda CB650R</h2>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Maksimum Hız</span><span class="spec-value">210 km/h</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 58%;"></div></div>
+                </div>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Beygir Gücü</span><span class="spec-value">94 HP</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 45%;"></div></div>
+                </div>
+
+                <div class="spec-container" style="margin-bottom: 25px;">
+                    <div class="spec-header"><span class="spec-label">Motor Hacmi</span><span class="spec-value">649 cc</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 55%;"></div></div>
+                </div>
+                
+                <button class="engine-btn" onclick="startEngine('CB650R', 'Inline 4')">Sistemi Ateşle</button>
+            </div>
+        </div>
+
+        <!-- 6. MOTOR: SUZUKI HAYABUSA (YENİ) -->
+        <div class="moto-card theme-suzuki">
+            <div class="moto-image" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Suzuki_Hayabusa_GSX1300R.jpg/800px-Suzuki_Hayabusa_GSX1300R.jpg');">
+                <div class="moto-overlay-text">BUSA</div>
+            </div>
+            <div class="moto-content">
+                <div class="moto-class">ULTIMATE SPORT</div>
+                <h2 class="moto-name">Suzuki Hayabusa</h2>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Maksimum Hız</span><span class="spec-value">299 km/h</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 90%;"></div></div>
+                </div>
+                
+                <div class="spec-container">
+                    <div class="spec-header"><span class="spec-label">Beygir Gücü</span><span class="spec-value">190 HP</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 82%;"></div></div>
+                </div>
+
+                <div class="spec-container" style="margin-bottom: 25px;">
+                    <div class="spec-header"><span class="spec-label">Motor Hacmi</span><span class="spec-value">1340 cc</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 98%;"></div></div>
+                </div>
+                
+                <button class="engine-btn" onclick="startEngine('Hayabusa', 'Inline 4 1340cc')">Sistemi Ateşle</button>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="terminal-panel" id="consoleOutput">
+        <span class="sys">root@yavuz-motors:~$</span> SİSTEM BAŞLATILIYOR...<br>
+        <span class="sys">root@yavuz-motors:~$</span> GARAJ VERİTABANI YÜKLENDİ [6 ARAÇ BULUNDU]<br>
+        <span class="sys">root@yavuz-motors:~$</span> ETKİLEŞİM İÇİN BİR MOTOR ATEŞLEYİN_
+    </div>
+
+    <script>
+        function startEngine(model, engineType) {
+            const consolePanel = document.getElementById('consoleOutput');
+            const newLog = `
+                <br><span class="sys">root@yavuz-motors:~$</span> BAĞLANTI KURULUYOR: <strong style="color:white;">${model}</strong>...
+                <br><span class="sys">root@yavuz-motors:~$</span> MOTOR BLOK VERİSİ [${engineType}] OKUNUYOR...
+                <br><span style="color:var(--color-yellow);">[UYARI]</span> YÜKSEK DEVİR TESPİT EDİLDİ! SİBER EGZOZ VALFLERİ AÇIK.
+            `;
+            consolePanel.innerHTML += newLog;
+            
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

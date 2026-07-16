@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // Siber Akademi Mağazası</title>
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --grid-color: rgba(0, 245, 212, 0.05); /* Akademi için yeşil/mavi karışımı ana tema */
+            --card-bg: rgba(15, 17, 26, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --color-purple: #b5179e;
+            --color-yellow: #ffb800;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(0, 245, 212, 0.2); margin-bottom: 20px; }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; background: linear-gradient(45deg, #ffffff, var(--color-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        
+        .nav-controls { display: flex; gap: 15px; align-items: center; }
+        .cart-status { font-family: var(--code-font); color: var(--color-green); font-size: 0.9rem; display: flex; align-items: center; gap: 8px; background: rgba(0,245,212,0.1); padding: 8px 15px; border-radius: 50px; border: 1px solid rgba(0,245,212,0.3); }
+        .back-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--color-green); color: var(--color-green); }
+
+        /* ================= HERO ================= */
+        .hero { text-align: center; margin: 20px 0 50px 0; max-width: 900px; position: relative; }
+        .badge-main { display: inline-block; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--color-green); margin-bottom: 15px; box-shadow: 0 0 15px rgba(0, 245, 212, 0.2); }
+        .hero h1 { font-size: 3.2rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -1.5px; background: linear-gradient(135deg, #ffffff 20%, var(--color-green) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; line-height: 1.1; }
+        .hero p { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.5; font-weight: 400; max-width: 700px; margin: 0 auto; }
+
+        /* ================= KURS FİLTRELEME MENÜSÜ ================= */
+        .filter-bar { width: 100%; max-width: 1200px; display: flex; gap: 15px; margin-bottom: 40px; justify-content: center; flex-wrap: wrap; }
+        .filter-btn { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); color: var(--text-secondary); padding: 10px 20px; border-radius: 8px; font-family: var(--code-font); font-size: 0.8rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .filter-btn:hover, .filter-btn.active { background: rgba(0, 245, 212, 0.1); border-color: var(--color-green); color: var(--color-green); box-shadow: 0 0 15px rgba(0,245,212,0.2); }
+
+        /* ================= KURS MAĞAZASI (GRID) ================= */
+        .store-grid { width: 100%; max-width: 1200px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 80px; }
+        @media (max-width: 1024px) { .store-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .store-grid { grid-template-columns: 1fr; } }
+
+        /* KURS KARTI */
+        .course-card { background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px; position: relative; overflow: hidden; transition: all 0.4s; display: flex; flex-direction: column; backdrop-filter: blur(20px); border-top: 3px solid transparent; }
+        .course-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); z-index: 2; }
+        
+        .course-img-box { height: 180px; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .course-icon { font-size: 4rem; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2)); transition: transform 0.5s; }
+        .course-card:hover .course-icon { transform: scale(1.15); }
+        
+        .course-content { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; }
+        .course-tag { font-family: var(--code-font); font-size: 0.7rem; padding: 4px 10px; border-radius: 4px; display: inline-block; width: max-content; margin-bottom: 15px; font-weight: bold; letter-spacing: 1px; }
+        .course-title { font-size: 1.3rem; font-weight: 900; margin: 0 0 10px 0; line-height: 1.3; }
+        .course-desc { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin-bottom: 25px; flex-grow: 1; }
+        
+        .course-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 20px; }
+        .price { font-family: var(--code-font); font-size: 1.4rem; font-weight: bold; color: white; display: flex; align-items: center; gap: 5px; }
+        .price::before { content: '₺'; color: var(--color-green); font-size: 1rem; }
+        
+        .buy-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 8px; font-family: var(--code-font); font-weight: bold; font-size: 0.8rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+
+        /* Kategori Renkleri */
+        .cat-web { border-top-color: var(--color-blue); }
+        .cat-web .course-tag { background: rgba(0, 82, 255, 0.15); color: var(--color-blue); }
+        .cat-web .buy-btn:hover { background: var(--color-blue); border-color: var(--color-blue); box-shadow: 0 0 15px rgba(0, 82, 255, 0.4); }
+
+        .cat-motion { border-top-color: var(--color-purple); }
+        .cat-motion .course-tag { background: rgba(181, 23, 158, 0.15); color: var(--color-purple); }
+        .cat-motion .buy-btn:hover { background: var(--color-purple); border-color: var(--color-purple); box-shadow: 0 0 15px rgba(181, 23, 158, 0.4); }
+
+        .cat-db { border-top-color: var(--color-red); }
+        .cat-db .course-tag { background: rgba(255, 18, 79, 0.15); color: var(--color-red); }
+        .cat-db .buy-btn:hover { background: var(--color-red); border-color: var(--color-red); box-shadow: 0 0 15px rgba(255, 18, 79, 0.4); }
+
+        .cat-hw { border-top-color: var(--color-yellow); }
+        .cat-hw .course-tag { background: rgba(255, 184, 0, 0.15); color: var(--color-yellow); }
+        .cat-hw .buy-btn:hover { background: var(--color-yellow); border-color: var(--color-yellow); box-shadow: 0 0 15px rgba(255, 184, 0, 0.4); color: #000; }
+
+        /* ================= BİLDİRİM SİSTEMİ ================= */
+        .notification { position: fixed; bottom: -100px; right: 30px; background: rgba(15, 17, 26, 0.95); border: 1px solid var(--color-green); border-left: 4px solid var(--color-green); padding: 20px 25px; border-radius: 8px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 15px; transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; }
+        .notification.show { bottom: 30px; }
+        .notif-icon { font-size: 1.5rem; }
+        .notif-content h4 { margin: 0 0 5px 0; font-family: var(--code-font); font-size: 0.9rem; color: var(--color-green); }
+        .notif-content p { margin: 0; font-size: 0.85rem; color: var(--text-secondary); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">AKADEMİ <span style="color:var(--text-secondary)">//</span> EĞİTİM AĞI</a>
+        <div class="nav-controls">
+            <div class="cart-status">
+                <span>🛒</span>
+                <span id="cartCount">Sepet: 0</span>
+            </div>
+            <a href="index.html" class="back-btn">← Laboratuvara Dön</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">KNOWLEDGE TRANSFER PROTOCOL</div>
+        <h1>Siber Akademi</h1>
+        <p>Geliştirici laboratuvarının mutfağından çıkan profesyonel eğitim paketleri. İstediğiniz yetenek modülünü seçin ve sisteminize entegre edin.</p>
+    </header>
+
+    <div class="filter-bar">
+        <button class="filter-btn active">Tümü</button>
+        <button class="filter-btn">Front-End (Web)</button>
+        <button class="filter-btn">Motion Graphics</button>
+        <button class="filter-btn">Veritabanı (DB)</button>
+        <button class="filter-btn">Sistem/Donanım</button>
+    </div>
+
+    <main class="store-grid">
+        
+        <!-- KURS 1: WEB DEV -->
+        <div class="course-card cat-web">
+            <div class="course-img-box"><div class="course-icon">🌐</div></div>
+            <div class="course-content">
+                <div class="course-tag">[FRONT-END]</div>
+                <h2 class="course-title">Siberpunk Web Mimarisi (HTML5 & CSS3)</h2>
+                <p class="course-desc">Klasik web tasarımlarını unutun. Grid sistemleri, neon animasyonları ve fütüristik UI tasarımlarını sıfırdan kodlamayı öğrenin.</p>
+                <div class="course-footer">
+                    <span class="price">499</span>
+                    <button class="buy-btn" onclick="addToCart('Siberpunk Web Mimarisi')">Sisteme Yükle</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KURS 2: AFTER EFFECTS -->
+        <div class="course-card cat-motion">
+            <div class="course-img-box"><div class="course-icon">🎬</div></div>
+            <div class="course-content">
+                <div class="course-tag">[MOTION GRAPHICS]</div>
+                <h2 class="course-title">After Effects ile Glitch & Neon Efektleri</h2>
+                <p class="course-desc">Yavuz Lab'in sanatsal sırları. Adobe After Effects kullanarak metinlere ve arayüzlere nasıl siber-gerçekçi efektler verileceğini keşfedin.</p>
+                <div class="course-footer">
+                    <span class="price">549</span>
+                    <button class="buy-btn" onclick="addToCart('After Effects Efektleri')">Sisteme Yükle</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KURS 3: SQL / VERİTABANI -->
+        <div class="course-card cat-db">
+            <div class="course-img-box"><div class="course-icon">🗄️</div></div>
+            <div class="course-content">
+                <div class="course-tag">[DATABASE ARCHITECTURE]</div>
+                <h2 class="course-title">Hitit Üniversitesi Standartlarında SQL</h2>
+                <p class="course-desc">E-Ticaret ve otomasyon sistemleri için kusursuz ER diyagramları çizin. Veritabanı normalizasyonunu (1NF, 2NF, 3NF) uzmanından öğrenin.</p>
+                <div class="course-footer">
+                    <span class="price">399</span>
+                    <button class="buy-btn" onclick="addToCart('SQL Veritabanı Uzmanlığı')">Sisteme Yükle</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KURS 4: DONANIM & OYUN -->
+        <div class="course-card cat-hw">
+            <div class="course-img-box"><div class="course-icon">⚙️</div></div>
+            <div class="course-content">
+                <div class="course-tag">[SYSTEM OPTIMIZATION]</div>
+                <h2 class="course-title">Donanım Hack & Maksimum FPS Ayarları</h2>
+                <p class="course-desc">Lenovo IdeaPad 3 veya kendi cihazınızın sınırlarını zorlayın. RAM yönetimi, NVIDIA Control Panel ayarları ve oyun optimizasyonları.</p>
+                <div class="course-footer">
+                    <span class="price">249</span>
+                    <button class="buy-btn" onclick="addToCart('Maksimum FPS Optimizasyonu')">Sisteme Yükle</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KURS 5: UI/UX -->
+        <div class="course-card cat-motion">
+            <div class="course-img-box"><div class="course-icon">📱</div></div>
+            <div class="course-content">
+                <div class="course-tag">[UI/UX DESIGN]</div>
+                <h2 class="course-title">Karanlık Tema (Dark Mode) Tasarım Sırları</h2>
+                <p class="course-desc">Göz yormayan, okunaklı ve son derece şık karanlık arayüzlerin (Dark Mode) renk paletlerini ve kontrast kurallarını ustasından öğrenin.</p>
+                <div class="course-footer">
+                    <span class="price">349</span>
+                    <button class="buy-btn" onclick="addToCart('Dark Mode Tasarım Sırları')">Sisteme Yükle</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KURS 6: GIT / VERSION CONTROL -->
+        <div class="course-card cat-web">
+            <div class="course-img-box"><div class="course-icon">🌿</div></div>
+            <div class="course-content">
+                <div class="course-tag">[VERSION CONTROL]</div>
+                <h2 class="course-title">Git & GitHub ile Profesyonel Kod Yönetimi</h2>
+                <p class="course-desc">Projelerinizi güvenle saklayın. Branch açma, commit atma ve olası kod çakışmalarını terminal üzerinden çözme yetenekleri edinin.</p>
+                <div class="course-footer">
+                    <span class="price">199</span>
+                    <button class="buy-btn" onclick="addToCart('Git & GitHub Yönetimi')">Sisteme Yükle</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Bildirim Kutusu -->
+    <div class="notification" id="notifBox">
+        <div class="notif-icon">✅</div>
+        <div class="notif-content">
+            <h4>BİLGİ PAKETİ İNDİRİLİYOR</h4>
+            <p id="notifText">Modül sepete eklendi.</p>
+        </div>
+    </div>
+
+    <script>
+        let cartItems = 0;
+        let notifTimeout;
+
+        function addToCart(courseName) {
+            // Sepet sayısını artır
+            cartItems++;
+            document.getElementById('cartCount').innerText = `Sepet: ${cartItems}`;
+            
+            // Bildirim içeriğini güncelle ve göster
+            const notifBox = document.getElementById('notifBox');
+            const notifText = document.getElementById('notifText');
+            
+            notifText.innerHTML = `<strong>${courseName}</strong> veri tabanınıza eklenmek üzere sıraya alındı.`;
+            notifBox.classList.add('show');
+
+            // Eğer daha önceden bir zamanlayıcı varsa iptal et ki ard arda basınca kapanmasın
+            clearTimeout(notifTimeout);
+
+            // 3 saniye sonra bildirimi kapat
+            notifTimeout = setTimeout(() => {
+                notifBox.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

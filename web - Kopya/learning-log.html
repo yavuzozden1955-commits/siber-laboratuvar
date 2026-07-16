@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // 01 - Veritabanı Mimari Logları</title>
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --grid-color: rgba(0, 82, 255, 0.05); /* Mavi / Veri teması */
+            --card-bg: rgba(15, 17, 26, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(0, 82, 255, 0.2); }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; background: linear-gradient(45deg, #ffffff, var(--color-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .back-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--color-blue); color: var(--color-blue); }
+
+        /* ================= HERO ================= */
+        .hero { text-align: center; margin: 50px 0 30px 0; max-width: 900px; position: relative; }
+        .badge-main { display: inline-block; background: rgba(0, 82, 255, 0.1); border: 1px solid rgba(0, 82, 255, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #00c3ff; margin-bottom: 15px; box-shadow: 0 0 15px rgba(0, 82, 255, 0.2); }
+        .hero h1 { font-size: 3rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -2px; background: linear-gradient(135deg, #ffffff 20%, var(--color-blue) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; line-height: 1.1; }
+        .hero p { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.5; font-weight: 400; max-width: 700px; margin: 0 auto; }
+
+        /* ================= İÇERİK IZGARASI ================= */
+        .log-container { width: 100%; max-width: 1200px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; margin-bottom: 80px; }
+        @media (max-width: 900px) { .log-container { grid-template-columns: 1fr; } }
+
+        /* ================= SOL: ER DİYAGRAMI ================= */
+        .er-panel { background: var(--card-bg); border: 1px solid rgba(0, 82, 255, 0.2); border-radius: 20px; padding: 30px; position: relative; backdrop-filter: blur(10px); box-shadow: inset 0 0 30px rgba(0, 82, 255, 0.05); }
+        .panel-title { font-family: var(--code-font); color: var(--color-blue); font-size: 1rem; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(0, 82, 255, 0.3); padding-bottom: 10px; }
+        
+        /* Şema Konteyneri */
+        .schema-diagram { display: flex; flex-direction: column; gap: 20px; position: relative; padding: 20px 0; }
+        
+        /* Veritabanı Tablo Tasarımı */
+        .db-table { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden; width: 80%; transition: 0.3s; position: relative; z-index: 2; }
+        .db-table:hover { border-color: var(--color-blue); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 82, 255, 0.15); }
+        .db-table.right { align-self: flex-end; }
+        
+        .table-header { background: rgba(0, 82, 255, 0.15); padding: 10px 15px; font-family: var(--code-font); font-weight: bold; font-size: 0.9rem; color: #00c3ff; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; }
+        .table-rows { padding: 10px 15px; font-family: var(--code-font); font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 8px; }
+        .row { display: flex; justify-content: space-between; }
+        .pk { color: var(--color-red); font-weight: bold; } /* Primary Key */
+        .fk { color: var(--color-green); } /* Foreign Key */
+
+        /* İlişki Çizgileri (Görsel Simülasyon) */
+        .relation-line { position: absolute; border: 1px dashed rgba(0, 82, 255, 0.5); z-index: 1; }
+        .line-1 { top: 70px; left: 40%; width: 50%; height: 60px; border-bottom: none; border-left: none; }
+        .line-2 { top: 220px; left: 10%; width: 75%; height: 50px; border-top: none; border-right: none; }
+
+        /* ================= SAĞ: SQL TERMİNALİ VE BİLGİ ================= */
+        .info-panel { display: flex; flex-direction: column; gap: 25px; }
+        
+        .academic-card { background: rgba(0, 245, 212, 0.05); border: 1px solid rgba(0, 245, 212, 0.2); border-radius: 16px; padding: 25px; }
+        .academic-card h3 { margin: 0 0 10px 0; font-size: 1.2rem; color: var(--color-green); }
+        .academic-card p { margin: 0 0 15px 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        
+        .download-btn { display: inline-block; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 8px; font-family: var(--code-font); font-size: 0.8rem; text-decoration: none; transition: 0.3s; }
+        .download-btn:hover { background: white; color: black; }
+
+        /* Kod Bloğu */
+        .code-block { background: #0a0c10; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; flex-grow: 1; display: flex; flex-direction: column; }
+        .code-header { background: #111827; padding: 10px 15px; font-family: var(--code-font); font-size: 0.75rem; color: #6b7280; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid #1e293b; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
+        
+        .code-content { padding: 20px; font-family: var(--code-font); font-size: 0.85rem; line-height: 1.6; color: #e2e8f0; overflow-y: auto; }
+        .c-kw { color: #c678dd; } /* Keyword */
+        .c-fn { color: #61afef; } /* Function/Table */
+        .c-str { color: #98c379; } /* String/Type */
+        .c-com { color: #5c6370; font-style: italic; } /* Comment */
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">LAB 01 <span style="color:var(--text-secondary)">//</span> ARCHITECTURE</a>
+        <div class="nav-controls">
+            <a href="index.html" class="back-btn">← Sisteme Dön</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">HITIT UNIVERSITY // DATABASE PROJECT</div>
+        <h1>Veritabanı Mimari Şemaları</h1>
+        <p>E-Ticaret altyapısı ve Spor Kulübü takip sistemleri için geliştirilmiş normalizasyon kurallarına uygun Entity-Relationship (ER) diyagramları ve SQL betikleri.</p>
+    </header>
+
+    <main class="log-container">
+        
+        <!-- SOL PANEL: DİJİTAL ER DİYAGRAMI -->
+        <div class="er-panel">
+            <div class="panel-title">
+                <span>[ ER_DIAGRAM_VISUALIZER ]</span>
+                <span style="font-size:0.75rem; color:var(--text-secondary);">SCHEMA: SPORTS_CLUB_DB</span>
+            </div>
+            
+            <div class="schema-diagram">
+                <!-- Bağlantı Çizgileri -->
+                <div class="relation-line line-1"></div>
+                <div class="relation-line line-2"></div>
+
+                <!-- Tablo 1 -->
+                <div class="db-table">
+                    <div class="table-header">
+                        <span>TBL_MUSTERI (Üyeler)</span>
+                        <span>[Entity]</span>
+                    </div>
+                    <div class="table-rows">
+                        <div class="row"><span class="pk">PK  Musteri_ID</span><span>INT (11)</span></div>
+                        <div class="row"><span>    Ad_Soyad</span><span>VARCHAR (100)</span></div>
+                        <div class="row"><span>    Uyelik_Tarihi</span><span>DATE</span></div>
+                        <div class="row"><span>    Aktif_Mi</span><span>BOOLEAN</span></div>
+                    </div>
+                </div>
+
+                <!-- Tablo 2 -->
+                <div class="db-table right">
+                    <div class="table-header">
+                        <span>TBL_SIPARIS (E-Ticaret)</span>
+                        <span>[Entity]</span>
+                    </div>
+                    <div class="table-rows">
+                        <div class="row"><span class="pk">PK  Siparis_ID</span><span>INT (11)</span></div>
+                        <div class="row"><span class="fk">FK  Musteri_ID</span><span>INT (11)</span></div>
+                        <div class="row"><span>    Toplam_Tutar</span><span>DECIMAL (10,2)</span></div>
+                        <div class="row"><span>    Siparis_Durumu</span><span>VARCHAR (50)</span></div>
+                    </div>
+                </div>
+
+                <!-- Tablo 3 -->
+                <div class="db-table" style="margin-top: 10px;">
+                    <div class="table-header">
+                        <span>TBL_SPOR_KULUBU (Aktiviteler)</span>
+                        <span>[Entity]</span>
+                    </div>
+                    <div class="table-rows">
+                        <div class="row"><span class="pk">PK  Aktivite_ID</span><span>INT (11)</span></div>
+                        <div class="row"><span class="fk">FK  Musteri_ID</span><span>INT (11)</span></div>
+                        <div class="row"><span>    Brans_Adi</span><span>VARCHAR (80)</span></div>
+                        <div class="row"><span>    Antrenor_Adi</span><span>VARCHAR (100)</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ PANEL: AKADEMİK BİLGİ VE SQL TERMİNALİ -->
+        <div class="info-panel">
+            
+            <div class="academic-card">
+                <h3>Akademik Proje Teslimi</h3>
+                <p>Bu mimari, Hitit Üniversitesi Bilgisayar Programcılığı müfredatı kapsamında <strong>E-Ticaret ve Spor Kulübü Takip Sistemi</strong> için geliştirilmiştir. Sistem 3NF (Third Normal Form) standartlarına uygun olarak tasarlanmıştır.</p>
+                <a href="#" class="download-btn">📄 Proje_Teslim_Dosyasi.pdf İndir</a>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+                    <span>query_runner.sql - SQL Editor</span>
+                </div>
+                <div class="code-content">
+<span class="c-com">-- Hitit Üniversitesi Proje Scripti</span>
+<span class="c-com">-- Yazar: Sistem Yöneticisi</span>
+<br>
+<span class="c-kw">CREATE TABLE</span> <span class="c-fn">TBL_SIPARIS</span> (
+    Siparis_ID <span class="c-str">INT</span> <span class="c-kw">PRIMARY KEY AUTO_INCREMENT</span>,
+    Musteri_ID <span class="c-str">INT</span> <span class="c-kw">NOT NULL</span>,
+    Toplam_Tutar <span class="c-str">DECIMAL</span>(10,2),
+    Durum <span class="c-str">VARCHAR</span>(50),
+    <span class="c-kw">FOREIGN KEY</span> (Musteri_ID) <span class="c-kw">REFERENCES</span> <span class="c-fn">TBL_MUSTERI</span>(Musteri_ID)
+);
+<br><br>
+<span class="c-com">-- Aktif spor kulübü üyelerinin sipariş dökümü</span>
+<span class="c-kw">SELECT</span> m.Ad_Soyad, k.Brans_Adi, s.Toplam_Tutar
+<span class="c-kw">FROM</span> <span class="c-fn">TBL_MUSTERI</span> m
+<span class="c-kw">INNER JOIN</span> <span class="c-fn">TBL_SPOR_KULUBU</span> k <span class="c-kw">ON</span> m.Musteri_ID = k.Musteri_ID
+<span class="c-kw">INNER JOIN</span> <span class="c-fn">TBL_SIPARIS</span> s <span class="c-kw">ON</span> m.Musteri_ID = s.Musteri_ID
+<span class="c-kw">WHERE</span> m.Aktif_Mi = <span class="c-str">TRUE</span>;
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

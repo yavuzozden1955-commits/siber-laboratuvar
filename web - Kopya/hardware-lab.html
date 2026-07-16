@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // 11 - Donanım Simülatörü</title>
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --grid-color: rgba(0, 245, 212, 0.05); /* Bu sayfa için yeşil/siber grid */
+            --card-bg: rgba(15, 17, 26, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --color-yellow: #ffb800;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(0, 245, 212, 0.2); }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; background: linear-gradient(45deg, #ffffff, var(--color-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .back-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--color-green); color: var(--color-green); }
+
+        /* ================= HERO ================= */
+        .hero { text-align: center; margin: 50px 0 30px 0; max-width: 900px; position: relative; }
+        .badge-main { display: inline-block; background: rgba(0, 245, 212, 0.1); border: 1px solid rgba(0, 245, 212, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--color-green); margin-bottom: 15px; box-shadow: 0 0 15px rgba(0, 245, 212, 0.2); }
+        .hero h1 { font-size: 3rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -2px; background: linear-gradient(135deg, #ffffff 20%, var(--color-green) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; line-height: 1.1; }
+        .hero p { color: var(--text-secondary); font-size: 1.05rem; line-height: 1.5; font-weight: 400; max-width: 700px; margin: 0 auto; }
+
+        /* ================= KONTROL PANELİ ================= */
+        .control-panel { width: 100%; max-width: 1200px; display: flex; justify-content: center; margin-bottom: 40px; }
+        .scan-btn { background: rgba(0, 245, 212, 0.1); color: var(--color-green); border: 2px solid var(--color-green); padding: 15px 40px; border-radius: 8px; font-family: var(--code-font); font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 3px; box-shadow: 0 0 20px rgba(0, 245, 212, 0.2); position: relative; overflow: hidden; }
+        .scan-btn:hover { background: var(--color-green); color: #000; box-shadow: 0 0 30px rgba(0, 245, 212, 0.6); }
+        .scan-btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent); transform: skewX(-20deg); transition: 0s; }
+        .scan-btn:active::after { left: 150%; transition: 0.5s; }
+
+        /* ================= HUD GRID ================= */
+        .hud-grid { width: 100%; max-width: 1200px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 80px; opacity: 0.3; filter: blur(3px); transition: all 1s ease-in-out; pointer-events: none; }
+        .hud-grid.active { opacity: 1; filter: blur(0); pointer-events: all; }
+        @media (max-width: 900px) { .hud-grid { grid-template-columns: 1fr; } }
+
+        /* ================= PANEL KARTLARI ================= */
+        .hud-panel { background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 245, 212, 0.2); border-radius: 16px; padding: 30px; position: relative; backdrop-filter: blur(10px); box-shadow: inset 0 0 20px rgba(0, 245, 212, 0.05); }
+        .hud-panel::before { content: ''; position: absolute; top: -1px; left: 20px; width: 60px; height: 2px; background: var(--color-green); box-shadow: 0 0 10px var(--color-green); }
+        
+        .panel-title { font-family: var(--code-font); color: var(--color-green); font-size: 1.1rem; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; border-bottom: 1px dashed rgba(0, 245, 212, 0.2); padding-bottom: 10px; }
+        
+        /* Donanım Listesi */
+        .hardware-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 20px; }
+        .hw-item { display: flex; flex-direction: column; gap: 5px; }
+        .hw-label { font-family: var(--code-font); font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+        .hw-value { font-size: 1.2rem; font-weight: 800; color: white; display: flex; align-items: center; justify-content: space-between; }
+        .hw-status { font-size: 0.7rem; padding: 3px 8px; border-radius: 50px; background: rgba(0, 245, 212, 0.1); color: var(--color-green); border: 1px solid var(--color-green); }
+        
+        /* Özel RAM Vurgusu */
+        .ram-highlight { color: var(--color-blue); text-shadow: 0 0 10px rgba(0, 82, 255, 0.5); font-size: 1.4rem; }
+
+        /* Oyun Metrikleri */
+        .game-metric { margin-bottom: 25px; }
+        .game-name { display: flex; justify-content: space-between; font-weight: 800; margin-bottom: 8px; font-size: 1rem; }
+        .fps-value { font-family: var(--code-font); color: var(--color-green); }
+        .fps-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .fps-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--color-blue), var(--color-green)); transition: width 2s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        /* Terminal Çıktısı */
+        .terminal-log { background: #000; border: 1px solid #333; padding: 15px; border-radius: 8px; font-family: var(--code-font); font-size: 0.8rem; color: var(--color-green); height: 120px; overflow-y: auto; margin-top: 20px; }
+        .terminal-log span.err { color: var(--color-red); }
+        .terminal-log span.warn { color: var(--color-yellow); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">SİSTEM <span style="color:var(--text-secondary)">//</span> TARAMA</a>
+        <div class="nav-controls">
+            <a href="index.html" class="back-btn">← Çıkış Yap</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">DIAGNOSTIC TOOL // V1.0</div>
+        <h1>Donanım Simülatörü</h1>
+        <p>Geliştirme ve oyun istasyonunun anlık donanım analizi. Sistem özellikleri, GPU optimizasyonları ve oyun motoru FPS hesaplamaları.</p>
+    </header>
+
+    <div class="control-panel">
+        <button class="scan-btn" id="scanButton" onclick="startScan()">[ SİSTEMİ TARA ]</button>
+    </div>
+
+    <main class="hud-grid" id="hudGrid">
+        
+        <!-- SOL PANEL: SİSTEM TEÇHİZATI -->
+        <div class="hud-panel">
+            <div class="panel-title">⚙️ ANA İŞ İSTASYONU BİLEŞENLERİ</div>
+            <ul class="hardware-list">
+                <li class="hw-item">
+                    <span class="hw-label">Sistem Modeli</span>
+                    <span class="hw-value">Lenovo IdeaPad 3 <span class="hw-status">AKTİF</span></span>
+                </li>
+                <li class="hw-item">
+                    <span class="hw-label">Merkezi İşlem Birimi (CPU)</span>
+                    <span class="hw-value">Intel® Core™ i5-10210U <span class="hw-status" style="color:var(--color-blue); border-color:var(--color-blue);">TURBO</span></span>
+                </li>
+                <li class="hw-item">
+                    <span class="hw-label">Adanmış Grafik Birimi (GPU)</span>
+                    <span class="hw-value" style="color: var(--color-green);">NVIDIA GeForce MX130 <span class="hw-status">OPTİMİZE</span></span>
+                    <span style="font-family: var(--code-font); font-size: 0.7rem; color: var(--text-secondary);">> NVIDIA Control Panel üzerinden 3D ayarları yapıldı.</span>
+                </li>
+                <li class="hw-item">
+                    <span class="hw-label">Rastgele Erişim Belleği (RAM) - Yükseltilmiş</span>
+                    <span class="hw-value ram-highlight">20 GB DDR4 <span class="hw-status" style="background:rgba(0, 82, 255, 0.1); border-color:var(--color-blue);">GENİŞLETİLMİŞ</span></span>
+                </li>
+                <li class="hw-item" style="margin-top: 15px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 15px;">
+                    <span class="hw-label">Mobil Test Cihazı</span>
+                    <span class="hw-value">Apple iPhone 13 <span class="hw-status" style="color:white; border-color:white;">BAĞLI</span></span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- SAĞ PANEL: OYUN & FPS ANALİZİ -->
+        <div class="hud-panel">
+            <div class="panel-title">🎮 FPS PERFORMANS ENDEKSİ</div>
+            
+            <div class="game-metric">
+                <div class="game-name">
+                    <span>League of Legends</span>
+                    <span class="fps-value" id="fps-lol">-- FPS</span>
+                </div>
+                <div class="fps-bar-bg"><div class="fps-bar-fill" id="bar-lol" data-width="85%"></div></div>
+                <span style="font-family:var(--code-font); font-size:0.7rem; color:var(--text-secondary);">Çözünürlük: 1080p | Ayarlar: Yüksek</span>
+            </div>
+
+            <div class="game-metric">
+                <div class="game-name">
+                    <span>Zula</span>
+                    <span class="fps-value" id="fps-zula">-- FPS</span>
+                </div>
+                <div class="fps-bar-bg"><div class="fps-bar-fill" id="bar-zula" data-width="95%"></div></div>
+                <span style="font-family:var(--code-font); font-size:0.7rem; color:var(--text-secondary);">Çözünürlük: 1080p | Ayarlar: Maksimum</span>
+            </div>
+
+            <div class="game-metric">
+                <div class="game-name">
+                    <span>Euro Truck Simulator 2</span>
+                    <span class="fps-value" id="fps-ets">-- FPS</span>
+                </div>
+                <div class="fps-bar-bg"><div class="fps-bar-fill" id="bar-ets" data-width="50%"></div></div>
+                <span style="font-family:var(--code-font); font-size:0.7rem; color:var(--text-secondary);">Çözünürlük: 1080p | Ayarlar: Orta/Yüksek</span>
+            </div>
+
+            <!-- Terminal Log -->
+            <div class="terminal-log" id="termLog">
+                > Bekleniyor... Taramayı başlatmak için yukarıdaki butonu kullanın.
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function startScan() {
+            const btn = document.getElementById('scanButton');
+            const grid = document.getElementById('hudGrid');
+            const log = document.getElementById('termLog');
+            
+            // Buton durumunu güncelle
+            btn.innerHTML = "[ TARANIYOR... ]";
+            btn.style.borderColor = "var(--color-yellow)";
+            btn.style.color = "var(--color-yellow)";
+            btn.disabled = true;
+
+            // Terminal animasyonu
+            log.innerHTML = "> Sisteme erişim sağlanıyor...<br>";
+            
+            setTimeout(() => { log.innerHTML += "> Anakart verileri okunuyor: Lenovo IdeaPad 3<br>"; }, 600);
+            setTimeout(() => { log.innerHTML += "> CPU Tanımlandı: Intel Core i5-10210U<br>"; }, 1200);
+            setTimeout(() => { log.innerHTML += "> <span class='warn'>[ÖZEL BİLDİRİM]</span> Özel RAM yükseltmesi tespit edildi: Hesaplanıyor...<br>"; }, 1800);
+            setTimeout(() => { log.innerHTML += "> Toplam Bellek: <strong style='color:var(--color-blue)'>20 GB RAM</strong> doğrulandı.<br>"; }, 2400);
+            setTimeout(() => { log.innerHTML += "> GPU Tanımlandı: NVIDIA GeForce MX130 (Ayrılmış Grafik Birimi devrede)<br>"; }, 3000);
+            
+            setTimeout(() => { 
+                log.innerHTML += "> <span style='color:var(--color-green)'>TARAMA TAMAMLANDI. Arayüz açılıyor...</span><br>"; 
+                
+                // Arayüzü görünür yap
+                grid.classList.add('active');
+                
+                // Butonu sıfırla
+                btn.innerHTML = "[ SİSTEM TARANDI ]";
+                btn.style.background = "var(--color-green)";
+                btn.style.color = "#000";
+                
+                // FPS Barlarını doldur ve sayıları saydır
+                animateFPS('bar-lol', 'fps-lol', 110);
+                animateFPS('bar-zula', 'fps-zula', 145);
+                animateFPS('bar-ets', 'fps-ets', 60);
+
+            }, 3800);
+        }
+
+        // FPS sayacı animasyonu
+        function animateFPS(barId, textId, targetFPS) {
+            const bar = document.getElementById(barId);
+            const text = document.getElementById(textId);
+            
+            // CSS'teki data-width değerini alıp uygula
+            setTimeout(() => {
+                bar.style.width = bar.getAttribute('data-width');
+            }, 100);
+
+            // Sayı saydırma efekti
+            let current = 0;
+            const increment = targetFPS / 40; // Hızı belirler
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetFPS) {
+                    text.innerHTML = targetFPS + " FPS";
+                    clearInterval(timer);
+                } else {
+                    text.innerHTML = Math.floor(current) + " FPS";
+                }
+            }, 30);
+        }
+    </script>
+</body>
+</html>

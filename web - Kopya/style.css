@@ -1,0 +1,131 @@
+/* ==========================================================================
+   LAB // GLOBAL CYBERPUNK STYLESHEET
+   ========================================================================== */
+
+/* Google Fonts - Fira Code ve SF Pro benzeri modern sistem fontları */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap');
+
+:root {
+    --bg-color: #08090f;
+    --grid-color: rgba(0, 82, 255, 0.07);
+    --card-bg: rgba(17, 20, 36, 0.85);
+    --text-primary: #ffffff;
+    --text-secondary: #8f9cae;
+    --color-blue: #0052ff;
+    --color-red: #ff124f;
+    --color-green: #00f5d4;
+    --font-stack: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --code-font: 'Fira Code', monospace;
+    --border-glow: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="light"] {
+    --bg-color: #f8fafc;
+    --grid-color: rgba(0, 82, 255, 0.04);
+    --card-bg: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-glow: rgba(0, 0, 0, 0.05);
+}
+
+/* Sıfırlamalar */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Genel Sayfa Yapısı */
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: var(--font-stack);
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Fütüristik Özelleştirilmiş Scrollbar (Kaydırma Çubuğu) */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    border: 2px solid var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-blue);
+    box-shadow: 0 0 10px var(--color-blue);
+}
+
+/* Global Seçim Rengi */
+::selection {
+    background: var(--color-blue);
+    color: #ffffff;
+}
+
+/* Başlıklar ve Bağlantılar */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s ease;
+}
+
+/* Ortak Kart (Bento) Özellikleri */
+.card-global {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glow);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.card-global:hover {
+    transform: translateY(-5px);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Siber Buton Standartları */
+.btn-global {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 24px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-global:hover {
+    transform: translateY(-1px);
+}
+
+/* Ortak Grid Düzeni */
+.grid-wrapper {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}

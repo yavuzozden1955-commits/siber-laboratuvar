@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Logları // Sayfa 2</title>
+    <style>
+        :root {
+            --bg-color: #020106;
+            --grid-color: rgba(181, 23, 158, 0.05);
+            --card-bg: rgba(10, 8, 15, 0.85);
+            --text-primary: #e2e8f0;
+            --text-secondary: #718096;
+            --color-purple: #b5179e;
+            --color-amber: #ffb703;
+            --color-green: #39ff14;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(181, 23, 158, 0.03) 2px, rgba(181, 23, 158, 0.03) 4px);
+            color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR (Sayfa 2 Özel) ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid rgba(181, 23, 158, 0.3); margin-bottom: 40px; }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 2px; color: var(--color-purple); text-decoration: none; text-shadow: 0 0 15px rgba(181, 23, 158, 0.5); text-transform: uppercase; }
+        .nav-controls { display: flex; gap: 12px; align-items: center; }
+        .nav-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 6px; font-family: var(--code-font); font-size: 0.75rem; text-decoration: none; transition: 0.3s; }
+        .nav-btn:hover { background: rgba(181, 23, 158, 0.1); border-color: var(--color-purple); color: white; }
+
+        /* ================= ASİMETRİK DÜZEN ================= */
+        .archive-layout { width: 100%; max-width: 1200px; display: grid; grid-template-columns: 320px 1fr; gap: 40px; margin-bottom: 80px; align-items: start; }
+        @media (max-width: 900px) { .archive-layout { grid-template-columns: 1fr; } }
+
+        /* --- SOL PANEL (Sabit Sistem Monitörü) --- */
+        .sys-monitor { position: sticky; top: 40px; display: flex; flex-direction: column; gap: 20px; }
+        
+        .monitor-screen { background: #000; border: 1px solid #333; border-radius: 8px; padding: 20px; box-shadow: inset 0 0 20px rgba(181, 23, 158, 0.1); }
+        .monitor-header { display: flex; justify-content: space-between; border-bottom: 1px dashed #333; padding-bottom: 10px; margin-bottom: 15px; font-family: var(--code-font); font-size: 0.75rem; color: var(--color-amber); }
+        .monitor-body { font-family: var(--code-font); font-size: 0.8rem; line-height: 1.6; color: var(--color-green); min-height: 120px; }
+        .blinking-cursor { display: inline-block; width: 8px; height: 12px; background: var(--color-green); animation: blink 1s step-end infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Sayfalandırma Kontrolleri (Sol Panelin Altında) */
+        .page-controls { display: flex; flex-direction: column; gap: 10px; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; }
+        .page-label { font-family: var(--code-font); font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px; }
+        .page-btn { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: var(--text-secondary); padding: 12px; border-radius: 6px; font-family: var(--code-font); font-size: 0.9rem; text-decoration: none; text-align: center; transition: 0.3s; display: flex; justify-content: space-between; align-items: center; }
+        .page-btn:hover { background: rgba(255,255,255,0.05); color: white; }
+        .page-btn.active { background: rgba(181, 23, 158, 0.15); border-color: var(--color-purple); color: var(--color-purple); font-weight: bold; }
+        
+        /* --- SAĞ PANEL (Veri Blokları Akışı) --- */
+        .log-feed { display: flex; flex-direction: column; gap: 30px; }
+
+        .data-block { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); border-radius: 0 16px 16px 0; border-left: 4px solid var(--color-purple); display: flex; flex-direction: column; position: relative; overflow: hidden; transition: 0.3s; }
+        .data-block:hover { transform: translateX(10px); border-color: rgba(181, 23, 158, 0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        .block-header { background: rgba(0,0,0,0.4); padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; font-family: var(--code-font); font-size: 0.75rem; color: var(--text-secondary); }
+        .block-hash { color: var(--color-amber); }
+        
+        .block-content { padding: 25px 25px 15px 25px; }
+        .block-title { font-size: 1.5rem; font-weight: 800; margin: 0 0 15px 0; color: white; letter-spacing: -0.5px; }
+        .block-text { color: var(--text-primary); font-size: 1rem; line-height: 1.7; margin-bottom: 20px; opacity: 0.9; }
+        
+        .block-footer { padding: 0 25px 25px 25px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .tag-chip { background: transparent; border: 1px dashed rgba(181, 23, 158, 0.5); color: var(--color-purple); padding: 4px 10px; border-radius: 4px; font-family: var(--code-font); font-size: 0.7rem; text-transform: uppercase; }
+
+        .data-block.theme-amber { border-left-color: var(--color-amber); }
+        .data-block.theme-amber .tag-chip { border-color: rgba(255, 183, 3, 0.5); color: var(--color-amber); }
+        .data-block.theme-amber .block-hash { color: var(--color-green); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">SYS_ARCHIVE // P-02</a>
+        <div class="nav-controls">
+            <a href="cv.html" class="nav-btn">📄 CV</a>
+            <a href="deployment.html" class="nav-btn">🚀 YAYIN</a>
+            <a href="iletisim.html" class="nav-btn">✉️ İletişim</a>
+            <a href="index.html" class="nav-btn" style="border-color: var(--color-amber); color: var(--color-amber);">🡠 LABORATUVARA DÖN</a>
+        </div>
+    </nav>
+
+    <main class="archive-layout">
+        
+        <!-- SOL SABİT PANEL -->
+        <aside class="sys-monitor">
+            <div class="monitor-screen">
+                <div class="monitor-header">
+                    <span>TERMINAL_SYNC</span>
+                    <span>MEM: 20GB ALLOCATED</span>
+                </div>
+                <div class="monitor-body" id="termOutput">
+                    <!-- JS ile doldurulacak -->
+                    <span class="blinking-cursor"></span>
+                </div>
+            </div>
+
+            <div class="page-controls">
+                <div class="page-label">SİSTEM DİZİNİ (INDEX)</div>
+                <a href="index.html" class="page-btn">
+                    <span>[01] Ana Laboratuvar (Grid)</span>
+                    <span>🡠</span>
+                </a>
+                <a href="index-2.html" class="page-btn active">
+                    <span>[02] Geliştirici Günlüğü</span>
+                    <span>CURRENT</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- SAĞ AKIŞ PANELİ -->
+        <section class="log-feed">
+            
+            <article class="data-block">
+                <div class="block-header">
+                    <span>DATE: 2026.07.15</span>
+                    <span class="block-hash">HASH: 0x9A4F_MOTION</span>
+                </div>
+                <div class="block-content">
+                    <h2 class="block-title">CSS Keyframe ve After Effects Çevirileri</h2>
+                    <p class="block-text">Siberpunk laboratuvarı inşa ederken en büyük zorluk, Adobe After Effects üzerinde hazırlanan o kusursuz "Neon Titremesi (Flicker)" ve "Glitch" efektlerini sadece HTML ve CSS kullanarak web tarayıcısına aktarmaktı. Ağır video dosyaları (mp4/gif) kullanmak yerine, saf CSS <code>@keyframes</code> animasyonları yazarak sayfa yüklenme hızını (Uptime) maksimum seviyeye çıkardım. `text-shadow` parametrelerini milisaniyelik periyotlarla değiştirerek gerçekçi bir voltaj dalgalanması simüle ettim.</p>
+                </div>
+                <div class="block-footer">
+                    <span class="tag-chip">UI_DESIGN</span>
+                    <span class="tag-chip">CSS_ANIMATION</span>
+                </div>
+            </article>
+
+            <article class="data-block theme-amber">
+                <div class="block-header">
+                    <span>DATE: 2026.06.22</span>
+                    <span class="block-hash">HASH: 0x2B1A_YAVUZ</span>
+                </div>
+                <div class="block-content">
+                    <h2 class="block-title">Süper Spor Dinamikleri: Yavuz Motors Mimarisi</h2>
+                    <p class="block-text">Yavuz Motors (LAB-02) projesini sadece bir e-ticaret sitesi olarak değil, bir hız tutkunu simülasyonu olarak kurguladım. Motosikletlerin (özellikle R1 ve H2R gibi modellerin) teknik verilerini JSON formatında statik bir veritabanında tutarak arayüze anında yansımasını sağladım. Gelecek güncelleme (V2) için hedefim, sayfaya WebGL entegre ederek motosiklet parçalarının tarayıcı üzerinden 360 derece incelenebileceği bir arayüz laboratuvarı kurmak.</p>
+                </div>
+                <div class="block-footer">
+                    <span class="tag-chip">E_COMMERCE</span>
+                    <span class="tag-chip">FRONT_END</span>
+                    <span class="tag-chip">MOTO_DYNAMICS</span>
+                </div>
+            </article>
+
+            <article class="data-block">
+                <div class="block-header">
+                    <span>DATE: 2026.06.05</span>
+                    <span class="block-hash">HASH: 0x77CF_HARDWARE</span>
+                </div>
+                <div class="block-content">
+                    <h2 class="block-title">İş İstasyonu Sınırları: 20GB RAM Analizi</h2>
+                    <p class="block-text">Lenovo IdeaPad 3 donanımı (Intel i5-10210U) normalde ofis işleri için tasarlanmış olsa da, sisteme entegre ettiğim 20 GB RAM yükseltmesi sayesinde geliştirici laboratuvarının sınırlarını aştım. Aynı anda Figma'da UI/UX tel çerçeveleri çizerken, arka planda yerel Node.js sunucusunu çalıştırabiliyor ve arada sırada Zula / Euro Truck Simulator 2 testlerine geçiş yapabiliyorum. RAM kapasitesi, tarayıcı tabanlı render motorlarının çökmesini %99 oranında engelledi.</p>
+                </div>
+                <div class="block-footer">
+                    <span class="tag-chip">HARDWARE</span>
+                    <span class="tag-chip">SYS_ADMIN</span>
+                    <span class="tag-chip">OPTIMIZATION</span>
+                </div>
+            </article>
+
+            <article class="data-block theme-amber">
+                <div class="block-header">
+                    <span>DATE: 2026.05.10</span>
+                    <span class="block-hash">HASH: 0x44DB_ACADEMY</span>
+                </div>
+                <div class="block-content">
+                    <h2 class="block-title">Hitit Üniversitesi: SQL Normalizasyon Notları</h2>
+                    <p class="block-text">Bilgisayar programcılığı eğitimim sırasındaki en kritik eşik veritabanı mimarisini anlamaktı. Bir e-ticaret platformunun veya öğrenci otomasyonunun veritabanı şemasını çizerken Veri Tekrarını (Redundancy) önlemek hayati önem taşıyor. Tabloları 1NF'den 3NF'e (Üçüncü Normal Form) kadar normalize etmek, sistem sorgularının hızını (Query Performance) doğrudan artırıyor. Bu arşivdeki <code>learning-log.html</code> modülü, bu mimari kuralların bir yansımasıdır.</p>
+                </div>
+                <div class="block-footer">
+                    <span class="tag-chip">ACADEMIC</span>
+                    <span class="tag-chip">SQL_DATABASE</span>
+                    <span class="tag-chip">ARCHITECTURE</span>
+                </div>
+            </article>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Sol paneldeki terminal ekranına canlı yazma efekti
+        const termOutput = document.getElementById('termOutput');
+        const lines = [
+            "> ARCHIVE_P02 yükleniyor...",
+            "> Geliştirici logları çekiliyor (4 adet bulundu)",
+            "> Şifreleme çözüldü (AES-256)",
+            "> Veri blokları render ediliyor: BAŞARILI",
+            "> Sistem boşta. Giriş bekleniyor_"
+        ];
+        
+        let lineIndex = 0;
+        
+        function typeTerminal() {
+            if (lineIndex < lines.length) {
+                const p = document.createElement('div');
+                p.style.marginBottom = '5px';
+                p.innerText = lines[lineIndex];
+                
+                // Cursor'dan önce ekle
+                termOutput.insertBefore(p, termOutput.querySelector('.blinking-cursor'));
+                lineIndex++;
+                
+                setTimeout(typeTerminal, Math.random() * 400 + 400); // Rastgele gecikme
+            }
+        }
+
+        // Sayfa yüklendikten 1 saniye sonra simülasyonu başlat
+        setTimeout(typeTerminal, 1000);
+    </script>
+</body>
+</html>

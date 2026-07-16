@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Logları // Sayfa 2</title>
+    <style>
+        :root {
+            --bg-color: #020106;
+            --grid-color: rgba(181, 23, 158, 0.05);
+            --card-bg: rgba(10, 8, 15, 0.85);
+            --text-primary: #e2e8f0;
+            --color-purple: #b5179e;
+            --color-amber: #ffb703;
+            --color-green: #39ff14;
+            --color-red: #ff124f;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { font-family: var(--font-stack); background-color: var(--bg-color); color: var(--text-primary); margin: 0; padding: 0 20px; }
+        
+        /* ... (Önceki CSS'in üzerine eklenecek/güncellenecek kısımlar) ... */
+        .log-content { filter: blur(4px); transition: 0.5s; pointer-events: none; }
+        .log-content.decoded { filter: blur(0); pointer-events: all; }
+        .decode-btn { background: var(--color-purple); color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; margin-bottom: 10px; }
+        
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center; }
+        .modal-box { background: #000; border: 2px solid var(--color-red); padding: 40px; text-align: center; color: var(--color-red); font-family: var(--code-font); }
+    </style>
+</head>
+<body>
+    <!-- (Önceki HTML'in NAVBAR ve HEADER kısımları aynı kalabilir, sadece main'i değiştiriyoruz) -->
+
+    <main class="archive-layout">
+        <aside class="sys-monitor">
+            <div class="monitor-screen">
+                <div class="monitor-header">
+                    <span>LIVE_SYS_MONITOR</span>
+                    <span>TEMP: 42°C</span>
+                </div>
+                <div class="monitor-body">
+                    <div>CPU LOAD: <span id="cpu-load" style="color:var(--color-red)">24%</span></div>
+                    <div>RAM USAGE: <span id="ram-usage" style="color:var(--color-green)">8.4GB</span></div>
+                    <div>NETWORK: <span style="color:var(--color-amber)">STABLE</span></div>
+                    <div class="blinking-cursor"></div>
+                </div>
+            </div>
+            <!-- ... (Pagination aynı kalsın) ... -->
+        </aside>
+
+        <section class="log-feed">
+            <article class="data-block" id="block1">
+                <div class="block-header"><span>DATE: 2026.07.15</span> <span class="block-hash">HASH: 0x9A4F</span></div>
+                <div class="block-content">
+                    <button class="decode-btn" onclick="decode('block1')">DECODE DATA</button>
+                    <div class="log-content" id="content1">
+                        <h2 class="block-title">CSS Keyframe ve After Effects</h2>
+                        <p class="block-text">Neon efektlerini web'e aktarmak için @keyframes teknolojisini kullandım. After Effects'teki o yumuşak geçişleri CSS ile taklit etmek tarayıcı performansını koruyor.</p>
+                    </div>
+                </div>
+            </article>
+            <!-- ... (Diğer bloklara da aynı mantığı uygula) ... -->
+        </section>
+    </main>
+
+    <!-- Güvenlik Uyarısı Modalı -->
+    <div class="modal" id="securityModal">
+        <div class="modal-box">
+            <h1>SİSTEM GÜVENLİK UYARISI</h1>
+            <p>Laboratuvar verilerine yetkisiz erişim algılandı.</p>
+            <button onclick="document.getElementById('securityModal').style.display='none'" style="background:var(--color-red); color:white; border:none; padding:10px 20px; cursor:pointer;">PORTALI KİLİTLE</button>
+        </div>
+    </div>
+
+    <script>
+        // Canlı Stat Güncelleme
+        setInterval(() => {
+            document.getElementById('cpu-load').innerText = Math.floor(Math.random() * 40 + 10) + '%';
+            document.getElementById('ram-usage').innerText = (Math.random() * 4 + 8).toFixed(1) + 'GB';
+        }, 2000);
+
+        // Şifre Çözme
+        function decode(id) {
+            document.getElementById(id).querySelector('.log-content').classList.add('decoded');
+            document.getElementById(id).querySelector('.decode-btn').style.display = 'none';
+        }
+
+        // Uyarı Modalı (5 saniye sonra)
+        setTimeout(() => {
+            document.getElementById('securityModal').style.display = 'flex';
+        }, 5000);
+    </script>
+</body>
+</html>

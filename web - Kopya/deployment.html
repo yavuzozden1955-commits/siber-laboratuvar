@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Yayını // Deployment</title>
+    <style>
+        :root {
+            --bg-color: #030408;
+            --grid-color: rgba(255, 18, 79, 0.05); /* Kırmızı/Uyarı grid */
+            --card-bg: rgba(10, 12, 18, 0.9);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --color-blue: #00c3ff;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1000px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(255, 18, 79, 0.2); margin-bottom: 40px; }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; color: var(--color-red); text-decoration: none; }
+        .back-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255, 18, 79, 0.1); border-color: var(--color-red); color: var(--color-red); }
+
+        /* ================= HERO ================= */
+        .hero { text-align: center; margin-bottom: 40px; max-width: 800px; }
+        .badge-main { display: inline-block; background: rgba(255, 18, 79, 0.1); border: 1px solid rgba(255, 18, 79, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--color-red); margin-bottom: 15px; }
+        .hero h1 { font-size: 2.8rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -1px; text-transform: uppercase; }
+
+        /* ================= İÇERİK ================= */
+        .deploy-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; gap: 30px; margin-bottom: 80px; }
+
+        .instruction-card { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 30px; border-left: 4px solid var(--color-blue); }
+        .instruction-card h2 { margin: 0 0 15px 0; color: var(--color-blue); font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+        .instruction-card p { color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; font-size: 0.95rem; }
+        
+        .code-block { background: #0a0c10; border: 1px solid #1e293b; padding: 15px 20px; border-radius: 8px; font-family: var(--code-font); font-size: 0.9rem; color: #98c379; margin-bottom: 10px; position: relative; overflow-x: auto; }
+        .code-block::before { content: '$'; color: #61afef; margin-right: 10px; }
+        .copy-btn { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.1); border: none; color: white; font-family: var(--code-font); font-size: 0.7rem; padding: 5px 10px; border-radius: 4px; cursor: pointer; transition: 0.3s; }
+        .copy-btn:hover { background: var(--color-blue); }
+
+        /* Yükleme Terminali Simülasyonu */
+        .terminal-box { background: #000; border: 1px solid var(--color-red); border-radius: 12px; padding: 20px; font-family: var(--code-font); font-size: 0.85rem; color: #e5c07b; margin-top: 20px; height: 250px; overflow-y: auto; box-shadow: 0 0 30px rgba(255, 18, 79, 0.2); }
+        .sys-log { margin-bottom: 8px; }
+        .sys-success { color: var(--color-green); }
+        .sys-info { color: var(--color-blue); }
+
+        .launch-btn { background: rgba(255, 18, 79, 0.1); color: var(--color-red); border: 1px solid var(--color-red); padding: 15px; border-radius: 8px; font-family: var(--code-font); font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; width: 100%; letter-spacing: 2px; margin-top: 10px; }
+        .launch-btn:hover { background: var(--color-red); color: white; box-shadow: 0 0 25px rgba(255, 18, 79, 0.5); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">DEPLOY_CENTER <span style="color:var(--text-secondary)">//</span> GITHUB</a>
+        <div class="nav-controls">
+            <a href="index.html" class="back-btn">← Laboratuvara Dön</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">SYSTEM GOES ONLINE</div>
+        <h1>Yayına Alma Protokolü</h1>
+        <p>15 farklı laboratuvar modülünü ve geliştirici profilini GitHub Pages aracılığıyla canlı bir web sitesine dönüştürmek için terminal komutlarını izle.</p>
+    </header>
+
+    <main class="deploy-container">
+        
+        <div class="instruction-card">
+            <h2>1. Sürüm Kontrolü (Git Init)</h2>
+            <p>Bilgisayarındaki proje klasörünü (geliştici labaratuarı) terminalde aç ve Git altyapısını başlatarak tüm dosyaları (HTML, CSS) havuza ekle.</p>
+            <div class="code-block">git init<button class="copy-btn" onclick="copyCode(this, 'git init')">KOPYALA</button></div>
+            <div class="code-block">git add .<button class="copy-btn" onclick="copyCode(this, 'git add .')">KOPYALA</button></div>
+        </div>
+
+        <div class="instruction-card" style="border-left-color: var(--color-green);">
+            <h2 style="color: var(--color-green);">2. İlk Commit (Paketleme)</h2>
+            <p>Laboratuvarın tamamlandığına dair projeni etiketle ve paketle. Bu, sistemin yedeğini almanı sağlar.</p>
+            <div class="code-block">git commit -m "Sistem v3.0 yayına hazır. Tüm modüller eklendi."<button class="copy-btn" onclick="copyCode(this, 'git commit -m \'Sistem v3.0 yayına hazır.\'')">KOPYALA</button></div>
+        </div>
+
+        <div class="instruction-card" style="border-left-color: var(--color-red);">
+            <h2 style="color: var(--color-red);">3. Uzak Sunucu Bağlantısı (Push)</h2>
+            <p>GitHub üzerinde açtığın repoya bağlan ve tüm kodları canlı sunucuya ateşle.</p>
+            <div class="code-block">git branch -M main<button class="copy-btn" onclick="copyCode(this, 'git branch -M main')">KOPYALA</button></div>
+            <div class="code-block" style="margin-bottom: 25px;">git push -u origin main<button class="copy-btn" onclick="copyCode(this, 'git push -u origin main')">KOPYALA</button></div>
+            
+            <button class="launch-btn" id="launchBtn" onclick="simulateDeploy()">🚀 SİMÜLASYONU BAŞLAT (DEPLOY)</button>
+            
+            <div class="terminal-box" id="deployTerm">
+                <div class="sys-log">> Yükleme protokolü beklemede.</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function copyCode(btn, text) {
+            navigator.clipboard.writeText(text);
+            btn.innerText = "ALINDI";
+            setTimeout(() => btn.innerText = "KOPYALA", 2000);
+        }
+
+        async function simulateDeploy() {
+            const btn = document.getElementById('launchBtn');
+            const term = document.getElementById('deployTerm');
+            if (btn.disabled) return;
+            
+            btn.disabled = true;
+            btn.innerText = "YÜKLENİYOR...";
+            btn.style.background = "transparent";
+            
+            term.innerHTML = '';
+            
+            const logs = [
+                { text: "Bağlantı kuruluyor: github.com...", class: "sys-info", time: 500 },
+                { text: "Kimlik doğrulaması başarılı. Hedef: main branch", class: "sys-info", time: 1200 },
+                { text: "Sıkıştırma başlatıldı: 15 HTML dosyası işleniyor.", class: "", time: 2000 },
+                { text: "Writing objects: 100% (24/24), 1.2 MiB | 450.00 KiB/s", class: "", time: 3000 },
+                { text: "Remote: Resolving deltas: 100% (12/12), completed with 8 local objects.", class: "", time: 3500 },
+                { text: "To https://github.com/sys-admin/gelistirici-labaratuari.git", class: "sys-info", time: 4200 },
+                { text: "[UYARI] GitHub Pages tetiklendi. Ortam oluşturuluyor...", class: "sys-log", time: 5000 },
+                { text: "Deploying to web environment...", class: "sys-info", time: 6500 },
+                { text: "SİSTEM BAŞARIYLA CANLIYA ALINDI! (HTTP 200 OK)", class: "sys-success", time: 8000 }
+            ];
+
+            for (let log of logs) {
+                await new Promise(r => setTimeout(r, log.time - (logs[logs.indexOf(log)-1]?.time || 0)));
+                term.innerHTML += `<div class="sys-log ${log.class}">> ${log.text}</div>`;
+                term.scrollTop = term.scrollHeight;
+            }
+
+            btn.innerText = "SİSTEM CANLIDA! 🌐";
+            btn.style.color = "var(--color-green)";
+            btn.style.borderColor = "var(--color-green)";
+        }
+    </script>
+</body>
+</html>

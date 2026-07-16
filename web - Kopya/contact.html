@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAB // İletişim Portu</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --bg-color: #08090f;
+            --grid-color: rgba(0, 82, 255, 0.07);
+            --card-bg: rgba(17, 20, 36, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-red: #ff124f;
+            --color-green: #00f5d4;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --grid-color: rgba(0, 82, 255, 0.04);
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--text-primary);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0 20px;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Arka Plan Yumuşak Parlamalar */
+        .ambient-glow {
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(255, 18, 79, 0.1) 0%, transparent 70%);
+            top: 20%;
+            right: 15%;
+            z-index: -1;
+            filter: blur(50px);
+            pointer-events: none;
+        }
+
+        .navbar {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo {
+            font-weight: 950;
+            font-size: 1.3rem;
+            letter-spacing: 1.5px;
+            background: linear-gradient(45deg, #ffffff, var(--color-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .theme-toggle-btn {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            color: var(--text-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .hero {
+            text-align: center;
+            margin: 60px 0 40px 0;
+            max-width: 800px;
+        }
+
+        .badge-main {
+            background: rgba(255, 18, 79, 0.08);
+            border: 1px solid rgba(255, 18, 79, 0.25);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--color-red);
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            margin: 20px 0 12px 0;
+            line-height: 1.15;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--color-red), var(--color-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 100px;
+        }
+
+        /* ================= SİBER FORM TASARIMI ================= */
+        .contact-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-header {
+            font-size: 0.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--color-red);
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .siber-input {
+            width: 100%;
+            background: #040508;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-family: var(--font-stack);
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .siber-input:focus {
+            border-color: var(--color-red);
+            box-shadow: 0 0 15px rgba(255, 18, 79, 0.25);
+            background: #06080d;
+        }
+
+        textarea.siber-input {
+            height: 120px;
+            resize: none;
+        }
+
+        /* Buton ve Bağlantı Durumu */
+        .submit-btn {
+            background: rgba(255, 18, 79, 0.1);
+            color: var(--color-red);
+            border: 1px solid var(--color-red);
+            padding: 14px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            background: var(--color-red);
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 18, 79, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Uplink Başarı Konsolu (Gizli Başlangıçta) */
+        .uplink-console {
+            display: none;
+            background: #040508;
+            border: 1px solid var(--color-green);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: var(--code-font);
+            font-size: 0.8rem;
+            color: var(--color-green);
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        .back-btn {
+            color: white;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.01);
+            padding: 10px 24px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            width: fit-content;
+            margin-top: 30px;
+        }
+
+        .back-btn:hover {
+            background: var(--color-blue);
+            box-shadow: 0 0 15px rgba(0, 82, 255, 0.4);
+            border-color: var(--color-blue);
+        }
+
+        footer {
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            padding: 30px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Arka plan siber parıltı -->
+    <div class="ambient-glow"></div>
+
+    <!-- Teknik Üst Menü -->
+    <nav class="navbar">
+        <div class="logo">LAB<span class="dot">//</span>01</div>
+        <button class="theme-toggle-btn" onclick="toggleTheme()">
+            <span id="theme-btn-icon">🌙</span> <span id="theme-btn-text">Koyu Tema</span>
+        </button>
+    </nav>
+
+    <!-- Hero Alanı -->
+    <header class="hero">
+        <span class="badge-main">COMMUNICATION PORT // LAB 05</span>
+        <h1>İletişim <span class="gradient-text">Uplink</span> Hattı.</h1>
+        <p>Projeler, iş birlikleri ya da siber dünya hakkında bir mesaj bırakmak için güvenli bağlantıyı başlatın.</p>
+    </header>
+
+    <main class="main-container">
+        
+        <div class="contact-card">
+            <div class="form-header">
+                <span>📡 SECURE CONNECTION</span>
+                <span id="connection-status" style="color: var(--color-red);">● OFFLINE</span>
+            </div>
+
+            <form id="siber-form" onsubmit="sendData(event)">
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- İsim Girişi -->
+                    <div class="input-group">
+                        <label for="user-name">Kullanıcı Kimliği (Ad Soyad)</label>
+                        <input type="text" id="user-name" class="siber-input" placeholder="örn. Yavuz Yılmaz" required>
+                    </div>
+
+                    <!-- E-posta Girişi -->
+                    <div class="input-group">
+                        <label for="user-email">İletişim Portu (E-posta adresi)</label>
+                        <input type="email" id="user-email" class="siber-input" placeholder="örn. user@terminal.com" required>
+                    </div>
+
+                    <!-- Mesaj Alanı -->
+                    <div class="input-group">
+                        <label for="user-msg">Aktarılacak Veri (Mesajınız)</label>
+                        <textarea id="user-msg" class="siber-input" placeholder="Siber veriyi buraya kodlayın..." required></textarea>
+                    </div>
+
+                    <!-- Gönder Butonu -->
+                    <button type="submit" class="submit-btn">
+                        <span>Veri Gönderimini Başlat</span> ⚡
+                    </button>
+                </div>
+            </form>
+
+            <!-- Başarı Simülasyon Konsolu -->
+            <div id="uplink-console" class="uplink-console"></div>
+
+        </div>
+
+        <!-- Geri Dönüş Butonu -->
+        <a href="index.html" class="back-btn">← Anasayfaya Dön</a>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Dijital Laboratuvar. Tüm hakları saklıdır.</p>
+    </footer>
+
+    <!-- ETKİLEŞİMLİ FORM VE TEMA SCRIPTI -->
+    <script>
+        // Sayfa açıldığında bağlantıyı ONLINE yap (Estetik için)
+        window.onload = function() {
+            setTimeout(() => {
+                const status = document.getElementById('connection-status');
+                status.innerText = '● ONLINE // ENCRYPTED';
+                status.style.color = 'var(--color-green)';
+            }, 800);
+        };
+
+        // Siber Veri Gönderme Simülasyonu
+        function sendData(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('user-name').value;
+            const consoleBox = document.getElementById('uplink-console');
+            const submitBtn = document.querySelector('.submit-btn');
+
+            // Butonu yükleme durumuna getir
+            submitBtn.disabled = true;
+            submitBtn.innerText = "VERİ SIKIŞTIRILIYOR...";
+            submitBtn.style.borderColor = "var(--color-green)";
+            submitBtn.style.color = "var(--color-green)";
+
+            consoleBox.style.display = "block";
+            consoleBox.innerHTML = `> BAĞLANTI İSTEĞİ GÖNDERİLİYOR...<br>> KULLANICI KİMLİĞİ DOĞRULANDI: ${name.toUpperCase()}<br>> PAKETLER ŞİFRELENİYOR...`;
+
+            setTimeout(() => {
+                consoleBox.innerHTML += `<br>> UPLINK BAĞLANTISI BAŞLATILDI [PORT 443]`;
+                submitBtn.innerText = "UPLINK AKTARILIYOR...";
+            }, 1000);
+
+            setTimeout(() => {
+                consoleBox.innerHTML += `<br>> VERİ AKTARIMI TAMAMLANDI. TEŞEKKÜRLER, VERİ KONSOLU KAPATILIYOR...`;
+                submitBtn.innerText = "VERİ AKTARILDI ✓";
+                
+                // Formu temizle
+                document.getElementById('siber-form').reset();
+                submitBtn.disabled = false;
+            }, 2500);
+        }
+
+        // Tema Yönetimi
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeButton(newTheme);
+        }
+
+        function updateThemeButton(theme) {
+            const btnIcon = document.getElementById('theme-btn-icon');
+            const btnText = document.getElementById('theme-btn-text');
+            
+            if (theme === 'dark') {
+                btnIcon.innerText = '☀️';
+                btnText.innerText = 'Açık Tema';
+            } else {
+                btnIcon.innerText = '🌙';
+                btnText.innerText = 'Koyu Tema';
+            }
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeButton(savedTheme);
+    </script>
+</body>
+</html>

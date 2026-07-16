@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İletişim // geliştici labaratuarı</title>
+    <style>
+        :root {
+            --bg-color: #05060a;
+            --grid-color: rgba(0, 82, 255, 0.05);
+            --card-bg: rgba(15, 17, 26, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #8f9cae;
+            --color-blue: #0052ff;
+            --color-green: #00f5d4;
+            --font-stack: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --code-font: 'Fira Code', 'Courier New', Courier, monospace;
+        }
+
+        body { 
+            font-family: var(--font-stack); background-color: var(--bg-color); 
+            background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); 
+            background-size: 40px 40px; color: var(--text-primary); 
+            display: flex; flex-direction: column; align-items: center; 
+            min-height: 100vh; padding: 0 20px; margin: 0; overflow-x: hidden;
+        }
+        
+        /* ================= NAVBAR ================= */
+        .navbar { width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; padding: 25px 0; border-bottom: 1px solid rgba(0, 82, 255, 0.2); margin-bottom: 40px; }
+        .logo { font-weight: 950; font-size: 1.4rem; letter-spacing: 1px; background: linear-gradient(45deg, #ffffff, var(--color-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .back-btn { background: rgba(255, 255, 255, 0.03); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: 0.3s; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--color-blue); color: var(--color-blue); }
+
+        /* ================= HERO ================= */
+        .hero { text-align: center; margin-bottom: 50px; max-width: 900px; }
+        .badge-main { display: inline-block; background: rgba(0, 82, 255, 0.1); border: 1px solid rgba(0, 82, 255, 0.3); padding: 8px 20px; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #00c3ff; margin-bottom: 15px; }
+        .hero h1 { font-size: 3.5rem; font-weight: 900; margin: 0 0 15px 0; letter-spacing: -2px; text-transform: uppercase; }
+
+        /* ================= İLETİŞİM ALANI ================= */
+        .contact-container { width: 100%; max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 80px; }
+        @media (max-width: 800px) { .contact-container { grid-template-columns: 1fr; } }
+
+        /* Sol: Form */
+        .contact-form { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.05); padding: 40px; border-radius: 20px; backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 20px; border-top: 3px solid var(--color-blue); box-shadow: 0 15px 35px rgba(0,0,0,0.4); }
+        
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-family: var(--code-font); font-size: 0.8rem; color: var(--color-blue); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .contact-form input, .contact-form textarea { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 15px; border-radius: 8px; font-family: var(--font-stack); font-size: 1rem; transition: 0.3s; outline: none; }
+        .contact-form input:focus, .contact-form textarea:focus { border-color: var(--color-blue); background: rgba(0, 82, 255, 0.05); box-shadow: 0 0 15px rgba(0, 82, 255, 0.1); }
+        .contact-form textarea { resize: vertical; min-height: 120px; }
+
+        .submit-btn { background: var(--color-blue); color: white; border: none; padding: 15px; border-radius: 8px; font-family: var(--code-font); font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 2px; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .submit-btn:hover { background: #0043d6; box-shadow: 0 0 20px rgba(0, 82, 255, 0.4); }
+
+        /* Sağ: Terminal */
+        .terminal-panel { background: #0a0c10; border: 1px solid #1e293b; border-radius: 20px; padding: 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: inset 0 0 20px rgba(0,0,0,0.8); }
+        .terminal-header { background: #111827; padding: 12px 20px; display: flex; gap: 8px; border-bottom: 1px solid #1e293b; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
+        
+        .terminal-body { padding: 25px; font-family: var(--code-font); font-size: 0.85rem; line-height: 1.6; color: #98c379; flex-grow: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+        .log-sys { color: #61afef; }
+        .log-warn { color: #e5c07b; }
+        .cursor { display: inline-block; width: 8px; height: 15px; background: #98c379; animation: blink 1s step-end infinite; vertical-align: middle; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">SECURE_COMM <span style="color:var(--text-secondary)">//</span> PORTAL</a>
+        <div class="nav-controls">
+            <a href="index.html" class="back-btn">← Ana Sayfa //EDU</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge-main">ENCRYPTED TRANSMISSION</div>
+        <h1>İletişim Terminali</h1>
+    </header>
+
+    <main class="contact-container">
+        
+        <!-- İLETİŞİM FORMU -->
+        <form class="contact-form" id="cyberForm" onsubmit="transmitMessage(event)">
+            <div class="input-group">
+                <label>Gönderici Tanımı (İsim)</label>
+                <input type="text" id="senderName" placeholder="Kimlik bilginizi girin..." required>
+            </div>
+            
+            <div class="input-group">
+                <label>Ağ Adresi (E-Posta)</label>
+                <input type="email" id="senderEmail" placeholder="ornek@protokol.com" required>
+            </div>
+            
+            <div class="input-group">
+                <label>Şifrelenecek Veri (Mesaj)</label>
+                <textarea id="senderMessage" placeholder="İletmek istediğiniz veriyi buraya girin..." required></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span>VERİYİ ŞİFRELE VE GÖNDER</span>
+                <span style="font-size: 1.2rem;">⚡</span>
+            </button>
+        </form>
+
+        <!-- SİBER TERMINAL -->
+        <div class="terminal-panel">
+            <div class="terminal-header">
+                <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            </div>
+            <div class="terminal-body" id="termLog">
+                <div><span class="log-sys">root@yavuz-server:~#</span> İletişim protokolü başlatıldı.</div>
+                <div><span class="log-sys">root@yavuz-server:~#</span> 256-bit AES şifreleme anahtarı bekleniyor...</div>
+                <div id="cursorLine"><span class="log-sys">root@yavuz-server:~#</span> <span class="cursor"></span></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const termLog = document.getElementById('termLog');
+        const cursorLine = document.getElementById('cursorLine');
+        const submitBtn = document.getElementById('submitBtn');
+        const cyberForm = document.getElementById('cyberForm');
+        let isTransmitting = false;
+
+        function addLog(text, isWarning = false, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const row = document.createElement('div');
+                    const colorClass = isWarning ? 'log-warn' : 'log-sys';
+                    row.innerHTML = `<span class="${colorClass}">[SİSTEM]</span> ${text}`;
+                    termLog.insertBefore(row, cursorLine);
+                    termLog.scrollTop = termLog.scrollHeight;
+                    resolve();
+                }, delay);
+            });
+        }
+
+        async function transmitMessage(e) {
+            e.preventDefault(); // Sayfanın yenilenmesini engelle
+            
+            if (isTransmitting) return;
+            isTransmitting = true;
+
+            const name = document.getElementById('senderName').value;
+            submitBtn.innerHTML = "ŞİFRELENİYOR...";
+            submitBtn.style.background = "var(--color-green)";
+            
+            // Terminal Animasyon Zinciri
+            await addLog(`Bağlantı isteği algılandı. İstemci: ${name}`, false, 200);
+            await addLog("IP Adresi maskeleniyor (Proxy Aktif)...", true, 800);
+            await addLog("Metin verisi SHA-256 algoritmasına sokuluyor...", false, 1000);
+            await addLog("Veri paketleri oluşturuldu. Karşı sunucuya iletiliyor (Port: 443)", false, 1200);
+            
+            // Başarı Durumu
+            setTimeout(async () => {
+                await addLog("İLETİM BAŞARILI. Veri, geliştirici laboratuvarına ulaştı.", true, 0);
+                
+                submitBtn.innerHTML = "BAŞARIYLA İLETİLDİ ✔";
+                cyberForm.reset(); // Formu temizle
+                
+                // 3 Saniye sonra butonu eski haline getir
+                setTimeout(() => {
+                    submitBtn.innerHTML = "<span>VERİYİ ŞİFRELE VE GÖNDER</span> <span style='font-size: 1.2rem;'>⚡</span>";
+                    submitBtn.style.background = "var(--color-blue)";
+                    isTransmitting = false;
+                }, 3000);
+                
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
